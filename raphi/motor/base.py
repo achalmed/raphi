@@ -218,12 +218,22 @@ def ruta_programa(nombre: str) -> str | None:
     envejece en semanas); la del sistema puede ser de hace meses y ya no servir.
     """
     import sys
-    propia = Path(sys.executable).resolve().parent
-    if propia.name in ("bin", "Scripts"):
-        candidato = propia / nombre
-        if candidato.exists():
-            return str(candidato)
+    candidato = carpeta_propia() / nombre if carpeta_propia() else None
+    if candidato and candidato.exists():
+        return str(candidato)
     return shutil.which(nombre)
+
+
+def carpeta_propia() -> Path | None:
+    """La carpeta de programas del entorno en que corre Raphi.
+
+    `sys.prefix` y NO `sys.executable`: en un entorno virtual el ejecutable suele ser un
+    enlace al Python del sistema, y resolverlo devuelve `/usr/bin`, que es justamente el
+    sitio donde vive la versión vieja que queremos evitar (2026-12-06).
+    """
+    import sys
+    d = Path(sys.prefix) / ("Scripts" if os.name == "nt" else "bin")
+    return d if d.is_dir() else None
 
 
 # --- contexto y resultado --------------------------------------------------------------------------------------

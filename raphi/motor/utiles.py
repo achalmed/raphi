@@ -62,8 +62,9 @@ def _carpeta_propia() -> str:
     actualizar Raphi actualice el descargador. Vale para todo lo que Raphi lanza, incluidos
     los backends en bash, porque todos heredan este PATH.
     """
-    d = Path(sys.executable).resolve().parent
-    return str(d) if d.name in ("bin", "Scripts") else ""
+    from raphi.motor.base import carpeta_propia
+    d = carpeta_propia()
+    return str(d) if d else ""
 
 
 def _entorno(extra: dict | None) -> dict:
