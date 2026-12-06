@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import os
+import sys
 import re
 import shutil
 import subprocess
@@ -51,10 +52,33 @@ def interpretar_paginas(texto: str | None, total: int, vacio_es_todas: bool = Tr
 # --- procesos --------------------------------------------------------------------------------------------------
 
 
+def _carpeta_propia() -> str:
+    """La carpeta de programas del entorno en que corre Raphi, si corre en uno.
+
+    Para qué (2026-12-06). `yt-dlp` envejece en semanas: YouTube cambia su API y una
+    versión de hace meses deja de poder bajar —devuelve 403 al pedir un tramo— aunque siga
+    leyendo el título. Con `yt-dlp` en `requirements.txt`, el entorno de Raphi tiene uno al
+    día; esto hace que sus programas se busquen ahí ANTES que en el sistema, de modo que
+    actualizar Raphi actualice el descargador. Vale para todo lo que Raphi lanza, incluidos
+    los backends en bash, porque todos heredan este PATH.
+    """
+    d = Path(sys.executable).resolve().parent
+    return str(d) if d.name in ("bin", "Scripts") else ""
+
+
+def _entorno(extra: dict | None) -> dict:
+    env = {**os.environ, **(extra or {})}
+    propia = _carpeta_propia()
+    ruta = env.get("PATH", "")
+    if propia and ruta.split(os.pathsep)[:1] != [propia]:
+        env["PATH"] = propia + os.pathsep + ruta
+    return env
+
+
 def correr(orden: list[str], *, timeout: int = 600, entorno: dict | None = None, cwd: Path | None = None,
            mensaje: str = "") -> subprocess.CompletedProcess:
     """Un programa externo con tope de tiempo; un fallo se vuelve ErrorOperacion con lo último de su stderr."""
-    env = {**os.environ, **(entorno or {})}
+    env = _entorno(entorno)
     try:
         r = subprocess.run(orden, capture_output=True, text=True, timeout=timeout, env=env, cwd=cwd)
     except FileNotFoundError as e:
@@ -75,7 +99,7 @@ def correr_en_vivo(orden: list[str], al_leer, *, timeout: int = 600, entorno: di
     de `ctx.avisar`), el programa se mata."""
     import time
     from collections import deque
-    env = {**os.environ, **(entorno or {})}
+    env = _entorno(entorno)
     try:
         proceso = subprocess.Popen(orden, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env=env,
                                    errors="replace")

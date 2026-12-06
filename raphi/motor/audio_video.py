@@ -246,7 +246,8 @@ def consultar_enlace(url: str, cookies: str = "") -> dict:
     guardada = _CONSULTAS.get(clave)
     if guardada and time.time() - guardada[0] < 30:
         return guardada[1]
-    orden = ["yt-dlp", "-J", "--flat-playlist", "--no-warnings", "--no-playlist"]
+    from raphi.motor.base import ruta_programa
+    orden = [ruta_programa("yt-dlp") or "yt-dlp", "-J", "--flat-playlist", "--no-warnings", "--no-playlist"]
     if cookies:
         orden += ["--cookies-from-browser", cookies]
     import subprocess

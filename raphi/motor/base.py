@@ -207,8 +207,23 @@ def disponible(requisito: str) -> bool:
             import importlib.util
             _CACHE_DISPONIBLE[requisito] = importlib.util.find_spec(requisito[3:]) is not None
         else:
-            _CACHE_DISPONIBLE[requisito] = shutil.which(requisito) is not None
+            _CACHE_DISPONIBLE[requisito] = ruta_programa(requisito) is not None
     return _CACHE_DISPONIBLE[requisito]
+
+
+def ruta_programa(nombre: str) -> str | None:
+    """Dónde está un programa: primero en el entorno de Raphi, después en el sistema.
+
+    El entorno propio manda porque ahí viven las versiones que Raphi fija (`yt-dlp`, que
+    envejece en semanas); la del sistema puede ser de hace meses y ya no servir.
+    """
+    import sys
+    propia = Path(sys.executable).resolve().parent
+    if propia.name in ("bin", "Scripts"):
+        candidato = propia / nombre
+        if candidato.exists():
+            return str(candidato)
+    return shutil.which(nombre)
 
 
 # --- contexto y resultado --------------------------------------------------------------------------------------

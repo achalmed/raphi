@@ -15,7 +15,10 @@ openpyxl==3.1.5
 PyYAML==6.0.3
 pyhanko==0.29.0                 # MIT: verificar firmas digitales (PAdES) con su cadena
 
-# Backends de medios (llegaron de scripts-linux el 2026-10-31); Whisper y yt-dlp son programas del sistema
+# Backends de medios (llegaron de scripts-linux el 2026-10-31); Whisper es programa del sistema.
+# yt-dlp NO: lo fija Raphi porque envejece en semanas (YouTube cambia su API y una versión de hace
+# meses devuelve 403 al bajar un tramo). `utiles._entorno` pone este entorno delante del PATH.
+yt-dlp>=2026.12.6
 numpy==2.5.4                    # photo-metadata: OCR de la marca de tiempo impresa
 pysrt==1.1.2                    # whisper-transcriber: acortar subtítulos
 
