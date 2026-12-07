@@ -73,6 +73,8 @@ vive en el repo de Qillqa: `qillqa/docs/plataforma/propuesta-raphi.md`.
 
 ![La paleta de órdenes](docs/figuras/raphi-studio-paleta.png)
 
+Todas las capturas del proyecto, en [docs/capturas.md](docs/capturas.md).
+
 ## Uso
 
 ```bash
