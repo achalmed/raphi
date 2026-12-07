@@ -65,6 +65,14 @@ docflow sigue como CLI completa (`backends/docflow`: conversión documental masi
 Bats); pdf-suite y page-counter se retiraron en R8 porque el motor hace todo lo suyo. El plan por fases
 vive en el repo de Qillqa: `qillqa/docs/plataforma/propuesta-raphi.md`.
 
+![El catálogo de herramientas](docs/figuras/raphi-studio-catalogo.png)
+
+![Una herramienta con sus opciones](docs/figuras/raphi-studio-herramienta.png)
+
+![La cola de trabajos](docs/figuras/raphi-studio-cola.png)
+
+![La paleta de órdenes](docs/figuras/raphi-studio-paleta.png)
+
 ## Uso
 
 ```bash
