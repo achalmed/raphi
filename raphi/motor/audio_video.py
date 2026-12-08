@@ -46,6 +46,80 @@ def _traer(ctx, temporal: Path, destino: Path | None, nombre=lambda p: p.stem) -
     return salidas
 
 
+_LD_JSON = re.compile(r"<script[^>]*type=[\"']application/ld\+json[\"'][^>]*>(.*?)</script>", re.S | re.I)
+_EXTRACTORES: list = []
+_RESUELTOS: dict[str, str] = {}
+
+
+def video_de_la_pagina(html: str, base: str) -> str | None:
+    """El enlace del video que la página dice que es el suyo: el primer `VideoObject` de sus datos estructurados
+    (JSON-LD, los que leen los buscadores), con su `embedUrl` o, si no lo tiene, su `contentUrl`. None si no declara
+    ninguno. Mira solo lo que la página declara; no adivina por iframes."""
+    import json
+    from urllib.parse import urljoin
+
+    def objetos(nodo):
+        if isinstance(nodo, list):
+            for x in nodo:
+                yield from objetos(x)
+        elif isinstance(nodo, dict):
+            yield nodo
+            for valor in nodo.values():
+                yield from objetos(valor)
+
+    for bloque in _LD_JSON.findall(html or ""):
+        try:
+            datos = json.loads(bloque, strict=False)
+        except ValueError:
+            continue
+        for o in objetos(datos):
+            tipo = o.get("@type")
+            if "VideoObject" not in (tipo if isinstance(tipo, list) else [tipo]):
+                continue
+            for campo in ("embedUrl", "contentUrl"):
+                enlace = o.get(campo)
+                if isinstance(enlace, dict):
+                    enlace = enlace.get("@id") or enlace.get("url")
+                if isinstance(enlace, str) and enlace.strip():
+                    return urljoin(base, enlace.strip())
+    return None
+
+
+def _tiene_extractor_propio(url: str) -> bool:
+    """Si yt-dlp conoce el sitio (YouTube, Facebook, MediaStream…). Si no lo puede decir, se da por conocido y el
+    enlace no se toca."""
+    try:
+        if not _EXTRACTORES:
+            from yt_dlp.extractor import gen_extractor_classes
+            _EXTRACTORES.extend(e for e in gen_extractor_classes() if e.ie_key() != "Generic")
+        return any(e.suitable(url) for e in _EXTRACTORES)
+    except Exception:  # noqa: BLE001 — sin el módulo de yt-dlp, como antes
+        return True
+
+
+def resolver_enlace(url: str) -> str:
+    """El enlace que se le da a yt-dlp. Un sitio que yt-dlp no conoce (la nota de un diario: canaln.pe, por ejemplo)
+    cae en su extractor genérico, que se queda con el primer iframe de la página, aunque sea el de `<noscript>` o un
+    promocional. Para esos se lee la página y se usa el video que ella declara como suyo (`video_de_la_pagina`).
+    Si nada de eso sirve, vuelve el enlace tal cual (2026-12-07)."""
+    import urllib.request
+    url = (url or "").strip()
+    if url in _RESUELTOS:
+        return _RESUELTOS[url]
+    resuelto = url
+    if re.match(r"^https?://", url) and not _tiene_extractor_propio(url):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+            with urllib.request.urlopen(req, timeout=20) as r:
+                if r.headers.get_content_type() == "text/html":
+                    html = r.read(5_000_000).decode(r.headers.get_content_charset() or "utf-8", "replace")
+                    resuelto = video_de_la_pagina(html, r.geturl()) or url
+        except Exception:  # noqa: BLE001 — sin la página, que lo intente yt-dlp con el enlace original
+            resuelto = url
+    _RESUELTOS[url] = resuelto
+    return resuelto
+
+
 NAVEGADORES = (("", "Ninguno (vídeos públicos)"), ("firefox", "Firefox"), ("chrome", "Chrome"), ("chromium", "Chromium"),
                ("brave", "Brave"), ("edge", "Edge"), ("opera", "Opera"), ("vivaldi", "Vivaldi"))
 
@@ -93,6 +167,8 @@ def descargar(ctx):
     destino = ctx.destino or carpeta_de_descargas()
     if ctx.simular:
         return Resultado(plan=[f"{u} → {destino}" for u in urls])
+    ctx.avisar(0.005, "Buscando el video de cada enlace…")
+    urls = [resolver_enlace(u) for u in urls]
     temporal = ctx.carpeta_temporal()
     orden = ["bash", str(DESCARGADOR), "--no-confirm", "-o", str(temporal), "-m", ctx.p("modo"),
              "-q", ctx.p("calidad")]
@@ -247,12 +323,13 @@ def consultar_enlace(url: str, cookies: str = "") -> dict:
     if guardada and time.time() - guardada[0] < 30:
         return guardada[1]
     from raphi.motor.base import ruta_programa
+    video = resolver_enlace(url)            # la nota de un diario → el video que la nota declara (2026-12-07)
     orden = [ruta_programa("yt-dlp") or "yt-dlp", "-J", "--flat-playlist", "--no-warnings", "--no-playlist"]
     if cookies:
         orden += ["--cookies-from-browser", cookies]
     import subprocess
     try:
-        r = subprocess.run(orden + ["--", url], capture_output=True, text=True, timeout=90)
+        r = subprocess.run(orden + ["--", video], capture_output=True, text=True, timeout=90)
     except FileNotFoundError as e:
         raise ErrorOperacion("Falta el programa «yt-dlp».") from e
     except subprocess.TimeoutExpired as e:
@@ -274,7 +351,10 @@ def consultar_enlace(url: str, cookies: str = "") -> dict:
             "elementos": len(d.get("entries") or []) if d.get("_type") == "playlist" else 0,
             "duracion": d.get("duration"), "en_vivo": d.get("live_status") == "is_live",
             "miniatura": "", "vertical": False, "calidades": [], "ventana": None, "zona": time.localtime().tm_gmtoff,
-            "consultado": time.time()}
+            "consultado": time.time(), "video": video if video != url else ""}
+    if info["video"]:                       # el sitio es el de la nota, no el de quien aloja el video
+        from urllib.parse import urlparse
+        info["sitio"] = urlparse(url).hostname.removeprefix("www.") if urlparse(url).hostname else info["sitio"]
     videos = [f for f in d.get("formats") or [] if f.get("height") and f.get("width") and f.get("vcodec") != "none"]
     if videos:
         mayor = max(videos, key=lambda f: f["height"] * f["width"])
@@ -285,7 +365,7 @@ def consultar_enlace(url: str, cookies: str = "") -> dict:
         info["miniatura"] = _miniatura(d.get("thumbnail") or miniaturas[-1]["url"])
     if info["en_vivo"]:
         try:
-            info["ventana"] = _ventana_en_vivo(url, cookies)
+            info["ventana"] = _ventana_en_vivo(video, cookies)
         except Exception:  # noqa: BLE001 — sin ventana, el tramo se pide a mano
             info["ventana"] = None
     _CONSULTAS[clave] = (time.time(), info)

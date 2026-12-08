@@ -17,6 +17,13 @@ retiraron el 2026-10-27; su historia queda abajo. Sin etiquetas de versión: por
 
 ### Sin publicar
 
+#### Corregido (2026-12-07, la descarga desde la nota de un diario)
+
+- «Descargar video o audio» baja el video de la nota cuando el enlace es de un sitio que yt-dlp no conoce (canaln.pe,
+  por ejemplo). Antes, su extractor genérico tomaba el primer iframe de la página, que podía ser el promocional de
+  `<noscript>`. Ahora Raphi lee el video que la página declara en sus datos estructurados (JSON-LD `VideoObject`) y
+  baja ese. La consulta previa de la web y de Raphi Studio muestra ese mismo video, con el sitio de la nota.
+
 #### Corregido (2026-11-19, lo que vio el autor en Raphi Studio)
 
 - En un directo, el «ahora» de la barra (y el inicio, cuando la ventana ya está llena) corre con el reloj.

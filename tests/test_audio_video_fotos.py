@@ -125,3 +125,44 @@ def test_la_cli_expande_carpetas_segun_la_operacion(tmp_path):
     assert [p.split("/")[-1] for p in _expandir([str(tmp_path)], audio, False)] == ["a.mp3"]
     assert {p.split("/")[-1] for p in _expandir([str(tmp_path)], audio, True)} == {"a.mp3", "c.ogg"}
     assert _expandir([str(tmp_path)], obtener("ordenar_fotos_por_fecha"), False) == [str(tmp_path)]
+
+
+PAGINA_DE_NOTA = """<html><head>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"NewsArticle","headline":"Nota",
+"video":[{"@type":"VideoObject","name":"El video de la nota","embedUrl":"https://mdstrm.com/embed/6b17444e936bff637a666cda",
+"contentUrl":"https://mdstrm.com/video/6b17444e936bff637a666cda.mp4"}]}</script></head><body>
+<noscript><iframe src="https://mdstrm.com/embed/6541711ae7180b10e5c8e744"></iframe></noscript></body></html>"""
+
+
+def test_el_video_de_la_nota_es_el_que_declara_su_json_ld_no_el_primer_iframe():
+    """canaln.pe (2026-12-07): el primer iframe es un promocional de `<noscript>`; el de la nota está en su JSON-LD."""
+    from raphi.motor.audio_video import video_de_la_pagina
+    assert video_de_la_pagina(PAGINA_DE_NOTA, "https://canaln.pe/a") == "https://mdstrm.com/embed/6b17444e936bff637a666cda"
+    solo_archivo = '<script type="application/ld+json">{"@graph":[{"@type":["VideoObject"],"contentUrl":"/v.mp4"}]}</script>'
+    assert video_de_la_pagina(solo_archivo, "https://diario.pe/nota") == "https://diario.pe/v.mp4"
+    assert video_de_la_pagina('<script type="application/ld+json">{roto</script>', "https://x.pe") is None
+    assert video_de_la_pagina("<p>sin datos</p>", "https://x.pe") is None
+
+
+def test_resolver_enlace_lee_la_pagina_solo_si_yt_dlp_no_conoce_el_sitio(monkeypatch):
+    pytest.importorskip("yt_dlp")
+    import io
+    import urllib.request
+    from raphi.motor import audio_video as av
+    pedidas = []
+
+    class Respuesta(io.BytesIO):
+        headers = type("H", (), {"get_content_type": lambda s: "text/html", "get_content_charset": lambda s: "utf-8"})()
+        def geturl(self): return pedidas[-1]
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+
+    def abrir(req, timeout=0):
+        pedidas.append(req.full_url)
+        return Respuesta(PAGINA_DE_NOTA.encode())
+    monkeypatch.setattr(urllib.request, "urlopen", abrir)
+    monkeypatch.setattr(av, "_RESUELTOS", {})
+    youtube = "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+    assert av.resolver_enlace(youtube) == youtube and not pedidas          # sitio conocido: ni se mira la página
+    nota = "https://canaln.pe/actualidad/una-nota-n1"
+    assert av.resolver_enlace(nota) == "https://mdstrm.com/embed/6b17444e936bff637a666cda" and pedidas == [nota]
