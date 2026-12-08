@@ -42,7 +42,8 @@ def test_descargar_la_ficha_dice_como_pedirla():
     assert p["url"]["vista"] == "enlace" and p["tramo"]["vista"] == "tramo"
     assert p["calidad"]["si"] == ["modo", "video"] and p["formato_audio"]["si"] == ["modo", "audio"]
     assert {k for k, x in p.items() if x["grupo"]} == {"subtitulos", "subtitulos_auto", "lista", "elementos", "caratula",
-                                                       "sponsorblock", "cookies"}
+                                                       "sponsorblock", "cookies", "transcribir", "idioma_transcripcion",
+                                                       "formato_transcripcion"}
     assert f["accion"] == "Descargar"
 
 
@@ -68,6 +69,7 @@ def test_consultar_enlace_rechaza_lo_que_no_es_enlace():
         consultar_enlace("no es un enlace")
 
 
+@pytest.mark.skipif(obtener("transcribir").faltan() != [], reason="falta whisper (programa del sistema)")
 def test_transcribir_simula(tmp_path):
     audio = tmp_path / "a.wav"
     subprocess.run(["ffmpeg", "-loglevel", "error", "-f", "lavfi", "-i", "sine=duration=1", str(audio)], check=True)
@@ -166,3 +168,20 @@ def test_resolver_enlace_lee_la_pagina_solo_si_yt_dlp_no_conoce_el_sitio(monkeyp
     assert av.resolver_enlace(youtube) == youtube and not pedidas          # sitio conocido: ni se mira la página
     nota = "https://canaln.pe/actualidad/una-nota-n1"
     assert av.resolver_enlace(nota) == "https://mdstrm.com/embed/6b17444e936bff637a666cda" and pedidas == [nota]
+
+
+def test_descargar_y_transcribir_un_enlace(tmp_path, monkeypatch):
+    """Muyu y la web (2026-12-08): «Transcribir» en la rueda de un enlace; sin Whisper, lo dice antes de bajar nada."""
+    from raphi.motor import audio_video as av
+    manera = next(o for o in av.opciones_para_enlaces(["https://www.youtube.com/watch?v=x"]) if o["etiqueta"] == "Transcribir")
+    assert manera["params"]["transcribir"] and manera["params"]["modo"] == "audio" and not manera["pide"]
+    assert manera.get("faltan", []) == obtener("transcribir").faltan()
+    from raphi.motor import base
+    real = base.disponible
+    monkeypatch.setattr(base, "disponible", lambda r: r != "whisper" and real(r))
+    inf = motor.ejecutar("descargar", [], {"url": "https://example.org/v", "transcribir": True}, destino=tmp_path)
+    assert not inf.ok and "whisper" in inf.elementos[0].error and not list(tmp_path.iterdir())
+    monkeypatch.setattr(base, "disponible", lambda r: True)
+    inf = motor.ejecutar("descargar", [], {"url": "https://example.org/v", "transcribir": True,
+                                           "formato_transcripcion": "txt"}, destino=tmp_path, simular=True)
+    assert inf.ok and "transcripción (txt)" in inf.elementos[0].resultado.plan[0]

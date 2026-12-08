@@ -646,24 +646,27 @@ Entrada: medios (cada archivo por su lado) · .srt .vtt · necesita: nada aparte
 
 ### `descargar` — Descargar video o audio
 
-De YouTube, Facebook, Instagram, TikTok, X, Vimeo y más de mil sitios (yt-dlp): vídeo a la calidad que se elija, solo el audio, un tramo exacto, listas enteras o algunos de sus elementos, subtítulos (también los automáticos), carátula y capítulos, sin los patrocinios; y lo privado o con sesión, con las cookies de tu navegador.
+Pega el enlace de YouTube, Facebook, TikTok, Instagram, X, Vimeo u otro de más de mil sitios: Raphi muestra qué video es y baja el video o solo el audio, entero o un tramo; también de una transmisión que sigue en vivo.
 
 Entrada: ninguna (todas juntas) · necesita: yt-dlp, ffmpeg.
 
 | opción | qué es | tipo | por omisión |
 |---|---|---|---|
-| `--url` | Enlaces (uno por línea) | multilinea |  |
+| `--url` | Enlace del video (o varios, uno por línea) | multilinea |  |
 | `--modo` | Qué bajar | opcion: video · audio | `video` |
-| `--calidad` | Altura máxima | opcion: 2160 · 1440 · 1080 · 720 · 480 · 360 · best | `1080` |
+| `--calidad` | Calidad (como mucho; en un video vertical cuenta el lado corto) | opcion: best · 2160 · 1440 · 1080 · 720 · 480 · 360 | `1080` |
 | `--formato-audio` | Formato del audio | opcion: mp3 · m4a · opus · flac · wav | `mp3` |
-| `--tramo` | Tramo (INI-FIN, p. ej. 1:02:00-1:05:30) (vacío: todo el video) | texto |  |
+| `--tramo` | Tramo (vacío: todo. 1:02:00-1:05:30 desde el comienzo; en vivo, @11:20-@11:22:35 por la hora o -16:30--14:08 hacia atrás desde el vivo) | texto |  |
 | `--subtitulos` | Bajar subtítulos (es, en) | casilla | `False` |
 | `--subtitulos-auto` | También los subtítulos automáticos | casilla | `False` |
 | `--lista` | Si el enlace es una lista | opcion: todo · solo_video | `todo` |
 | `--elementos` | Elementos de la lista (p. ej. 1:10 o 1,3,5) (vacío: todos) | texto |  |
 | `--caratula` | Incrustar la carátula | casilla | `False` |
 | `--sponsorblock` | Quitar patrocinios y autopromoción (SponsorBlock) | casilla | `False` |
-| `--cookies` | Con la sesión de tu navegador (vídeos privados) (usa las cookies del navegador elegido; nada sale de tu máquina) | opcion:  · firefox · chrome · chromium · brave · edge · opera · vivaldi |  |
+| `--cookies` | Con la sesión de tu navegador (videos privados) (usa las cookies del navegador elegido; nada sale de tu máquina) | opcion:  · firefox · chrome · chromium · brave · edge · opera · vivaldi |  |
+| `--transcribir` | Transcribirlo después (Whisper, en esta máquina) | casilla | `False` |
+| `--idioma-transcripcion` | Idioma del audio (código) | texto | `es` |
+| `--formato-transcripcion` | Transcripción | opcion: srt · txt · vtt · all | `srt` |
 
 ### `transcribir` — Transcribir con Whisper
 

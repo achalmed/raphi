@@ -17,7 +17,7 @@ import pytest
 from PIL import Image
 
 from raphi import motor
-from raphi.motor.base import ErrorOperacion, actuales, disponible
+from raphi.motor.base import ErrorOperacion, actuales, disponible, obtener
 from raphi.motor.medios import formatos_de, opciones_para
 
 RAIZ = Path(__file__).resolve().parents[1]
@@ -112,8 +112,10 @@ def test_unir_y_caratula(medios, tmp_path):
 
 @hay_ffmpeg
 def test_la_rueda_ofrece_lo_nuevo(medios):
-    assert {"transcribir", "rotar_video", "extraer_subtitulos", "info_medio", "suma_verificacion"} <= {f["operacion"] for f in formatos_de(medios["mp4"])}
-    assert [f["a"] for f in formatos_de(medios["mp3"]) if f["operacion"] == "transcribir"] == ["srt", "txt"]
+    assert {"rotar_video", "extraer_subtitulos", "info_medio", "suma_verificacion"} <= {f["operacion"] for f in formatos_de(medios["mp4"])}
+    if not obtener("transcribir").faltan():          # Whisper es programa del sistema: sin él, la rueda no lo ofrece
+        assert "transcribir" in {f["operacion"] for f in formatos_de(medios["mp4"])}
+        assert [f["a"] for f in formatos_de(medios["mp3"]) if f["operacion"] == "transcribir"] == ["srt", "txt"]
     assert opciones_para([medios["mp4"], medios["srt"]])[0]["operacion"] == "incrustar_subtitulos"
     assert opciones_para([medios["mp3"], medios["mp3b"], medios["jpg"]])[0]["operacion"] == "portada_audio"
     assert opciones_para([medios["mp3"], medios["mp3b"]])[0]["operacion"] == "unir_medios"

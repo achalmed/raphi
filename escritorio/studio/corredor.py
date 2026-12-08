@@ -58,7 +58,8 @@ def rueda(rutas: list[str]) -> dict:
     for o in (opciones_para_enlaces(enlaces) if enlaces else opciones_para(rutas)):
         f = fichas[o["operacion"]]
         opciones.append({**o, "descripcion": f["descripcion"], "categoria": f["categoria"], "lote": f["lote"],
-                         "parametros": f["parametros"], "faltan": f["faltan"], "con_actuales": f.get("con_actuales", False),
+                         "parametros": f["parametros"],
+                         "faltan": sorted(set(f["faltan"]) | set(o.get("faltan") or [])), "con_actuales": f.get("con_actuales", False),
                          **({} if o.get("icono") else {"icono": icono_de(f)})})
     return {"version": VERSION, "opciones": opciones}
 

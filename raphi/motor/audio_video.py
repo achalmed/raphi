@@ -156,17 +156,30 @@ MAS = "Más opciones"
                        Parametro("sponsorblock", "Quitar patrocinios y autopromoción (SponsorBlock)", "casilla", False,
                                  grupo=MAS),
                        Parametro("cookies", "Con la sesión de tu navegador (videos privados)", "opcion", "", grupo=MAS,
-                                 opciones=NAVEGADORES, ayuda="usa las cookies del navegador elegido; nada sale de tu máquina")),
+                                 opciones=NAVEGADORES, ayuda="usa las cookies del navegador elegido; nada sale de tu máquina"),
+                       Parametro("transcribir", "Transcribirlo después (Whisper, en esta máquina)", "casilla", False,
+                                 grupo=MAS),
+                       Parametro("idioma_transcripcion", "Idioma del audio (código)", "texto", "es", grupo=MAS,
+                                 si=("transcribir", True)),
+                       Parametro("formato_transcripcion", "Transcripción", "opcion", "srt", grupo=MAS,
+                                 opciones=(("srt", "Subtítulos SRT"), ("txt", "Texto"), ("vtt", "Subtítulos VTT"),
+                                           ("all", "Todos (txt, srt, vtt, tsv, json)")), si=("transcribir", True))),
            palabras=("youtube", "facebook", "tiktok", "instagram", "bajar", "yt-dlp", "descargar audio", "recortar tramo",
-                     "playlist", "lista", "video downloader", "privado", "en vivo", "transmisión", "directo"),
+                     "playlist", "lista", "video downloader", "privado", "en vivo", "transmisión", "directo",
+                     "transcribir", "whisper"),
            accion="Descargar")
 def descargar(ctx):
     urls = [u.strip() for u in (ctx.p("url") or "").splitlines() if u.strip()]
     if not urls:
         raise ErrorOperacion("Falta al menos un enlace.")
     destino = ctx.destino or carpeta_de_descargas()
+    if ctx.p("transcribir"):
+        from raphi.motor.base import REGISTRO
+        if faltan := REGISTRO["transcribir"].faltan():
+            raise ErrorOperacion(f"Para transcribir falta {', '.join(faltan)}, que no está instalado.")
     if ctx.simular:
-        return Resultado(plan=[f"{u} → {destino}" for u in urls])
+        extra = f" y su transcripción ({ctx.p('formato_transcripcion')})" if ctx.p("transcribir") else ""
+        return Resultado(plan=[f"{u} → {destino}{extra}" for u in urls])
     ctx.avisar(0.005, "Buscando el video de cada enlace…")
     urls = [resolver_enlace(u) for u in urls]
     temporal = ctx.carpeta_temporal()
@@ -224,9 +237,29 @@ def descargar(ctx):
         elif "Directo: bajando" in linea:
             ctx.avisar(0.04, "Directo: buscando el tramo en la transmisión…")
     correr_en_vivo(orden + urls, leer, timeout=6 * HORAS, mensaje="La descarga falló")
-    ctx.avisar(0.97, "Ordenando lo descargado")
+    ctx.avisar(0.97 if not ctx.p("transcribir") else 0.6, "Ordenando lo descargado")
     destino.mkdir(parents=True, exist_ok=True)
-    return Resultado(_traer(ctx, temporal, destino))
+    salidas = _traer(ctx, temporal, destino)
+    if ctx.p("transcribir"):
+        salidas += _transcribir_lo_bajado(ctx, [s for s in salidas if s.suffix.lower().lstrip(".") in AUD + VID], destino)
+    return Resultado(salidas)
+
+
+def _transcribir_lo_bajado(ctx, medios: list[Path], destino: Path) -> list[Path]:
+    """La transcripción de lo que se acaba de bajar (2026-12-08): el mismo Whisper que «transcribir», junto al video."""
+    if not medios:
+        raise ErrorOperacion("Se descargó, pero no quedó ningún audio o video que transcribir.")
+    salidas = []
+    for i, medio in enumerate(medios):
+        ctx.avisar(0.62 + 0.35 * i / len(medios), f"Transcribiendo {medio.name[:50]} (puede tardar)…")
+        temporal = ctx.carpeta_temporal()
+        orden = [sys.executable, str(TRANSCRIPTOR), str(medio), "-o", str(temporal), "-m", "small",
+                 "-l", ctx.p("idioma_transcripcion") or "es", "-t", "transcribe", "-f", ctx.p("formato_transcripcion")]
+        if ctx.p("formato_transcripcion") in ("srt", "all"):
+            orden.append("--shorten-srt")
+        correr(orden, timeout=12 * HORAS, mensaje="Whisper falló")
+        salidas += _traer(ctx, temporal, destino)
+    return salidas
 
 
 _T = r"\d+(?::\d{1,2}){0,2}(?:\.\d+)?"
@@ -393,12 +426,17 @@ def opciones_para_enlaces(urls: list[str]) -> list[dict]:
                ("Solo este vídeo", "video-x-generic", "Solo este vídeo, aunque el enlace sea de una lista",
                 {"modo": "video", "calidad": "1080", "lista": "solo_video"}, False),
                ("Un tramo…", "edit-cut", "Un tramo exacto (desde, hasta)", {"modo": "video", "calidad": "1080"}, True),
+               ("Transcribir", "document-edit", "Bajar el audio y transcribirlo con Whisper (subtítulos SRT, español)",
+                {"modo": "audio", "formato_audio": "m4a", "transcribir": True, "idioma_transcripcion": "es",
+                 "formato_transcripcion": "srt"}, False),
                ("Con tu sesión…", "dialog-password", "Privado o con sesión: con las cookies de tu navegador",
                 {"modo": "video", "calidad": "1080", "cookies": "firefox"}, True),
                ("Todas las opciones…", "configure", f"{titulo}: todas las opciones", {}, True))
+    sin_whisper = REGISTRO["transcribir"].faltan() if "transcribir" in REGISTRO else ["whisper"]
     for i, (etiqueta, icono, texto, params, pide) in enumerate(maneras):
         salida.append({"a": None, "etiqueta": etiqueta, "icono": icono, "titulo": texto, "params": params, "pide": pide,
-                       "fijos": [] if pide else list(params), "clave": f"descargar|manera-{i}"})
+                       "fijos": [] if pide else list(params), "clave": f"descargar|manera-{i}",
+                       **({"faltan": sin_whisper} if params.get("transcribir") and sin_whisper else {})})
     for o in salida:
         o.update({"operacion": "descargar", "enlace": "url", "junta": len(urls) > 1})
         o.setdefault("pide", False)

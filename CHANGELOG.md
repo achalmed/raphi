@@ -17,6 +17,12 @@ retiraron el 2026-10-27; su historia queda abajo. Sin etiquetas de versión: por
 
 ### Sin publicar
 
+#### Añadido (2026-12-08, Transcribir un enlace)
+
+- «Descargar video o audio» puede transcribir lo que baja con Whisper (Más opciones: idioma y formato). La rueda de un
+  enlace, en Muyu y en Raphi Studio, ofrece «Transcribir», que baja el audio y entrega los subtítulos en SRT. Sin Whisper,
+  la opción sale con lo que falta, y la descarga lo dice antes de bajar nada.
+
 #### Corregido (2026-12-07, la descarga desde la nota de un diario)
 
 - «Descargar video o audio» baja el video de la nota cuando el enlace es de un sitio que yt-dlp no conoce (canaln.pe,
