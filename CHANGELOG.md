@@ -17,6 +17,11 @@ retiraron el 2026-10-27; su historia queda abajo. Sin etiquetas de versión: por
 
 ### Sin publicar
 
+#### Cambiado (2026-12-13, la portada de la web)
+
+- **La portada de herramientas toma las superficies del mosaico** (el lenguaje del Inicio de Qillqa): la franja con el
+  título y lo que hay, y los estados vacíos en su ficha (solo la web; el escritorio no cambia).
+
 #### Añadido (2026-12-08, Transcribir un enlace)
 
 - «Descargar video o audio» puede transcribir lo que baja con Whisper (Más opciones: idioma y formato). La rueda de un

@@ -14,7 +14,7 @@ import Stack from '@mui/material/Stack'
 import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
 import SearchIcon from '@mui/icons-material/Search'
-import { Marco, PALETA, api, modo, ListaCatalogo } from '@qillqa/tiqsi'
+import { FranjaTitulo, Marco, PALETA, VacioFicha, api, modo, ListaCatalogo } from '@qillqa/tiqsi'
 import ElegirArchivos from '../componentes/Archivos'
 import MenuFormatos from '../componentes/MenuFormatos'
 import PanelTrabajo from '../componentes/PanelTrabajo'
@@ -44,7 +44,7 @@ export function Tarjeta({ op, alPulsar, alSoltar }: { op: Operacion; alPulsar: (
       onDrop={(e) => { if (!recibe) return; e.preventDefault(); setEncima(false); const f = Array.from(e.dataTransfer.files); if (f.length) alSoltar!(f) }}
       sx={{
         display: 'flex', alignItems: 'flex-start', gap: 1.5, textAlign: 'left', p: 1.75, height: '100%', width: '100%',
-        borderRadius: '14px', border: '1px solid', borderColor: encima ? color : 'divider',
+        borderRadius: '16px', border: '1px solid', borderColor: encima ? color : 'divider',
         bgcolor: encima ? tinte(color, 0.08) : (PALETA.superficie ?? 'background.paper'), opacity: falta ? 0.5 : 1,
         transition: 'border-color .15s ease, background-color .15s ease',
         '&:hover': { borderColor: tinte(color, 0.5) }, '&:hover .raphi-icono': { transform: 'scale(1.07)' },
@@ -111,6 +111,19 @@ export default function Herramientas() {
   return (
     <Marco modulo="raphi" titulo="Herramientas" opciones={OPCIONES('/raphi', navegar)}>
       <Stack spacing={3} sx={{ maxWidth: 1200, width: '100%', minWidth: 0, mx: 'auto', p: { xs: 1, sm: 2 } }}>
+        {/* La franja: el nombre, cuántas herramientas y recetas hay (y cuántas no se pueden usar en esta máquina) y el buscador. */}
+        <FranjaTitulo titulo="Herramientas" nota="PDF, ofimática y conversión de archivos"
+          contexto={cat ? [
+            { n: cat.operaciones.length, texto: 'herramientas', uno: 'herramienta', alPulsar: () => { setConsulta(''); setCategoria('') } },
+            { n: cat.recetas.filter((r) => !r.sin_entradas || cat.fuentes.includes('hub')).length, texto: 'recetas', uno: 'receta', alPulsar: () => navegar('/raphi/recetas') },
+            { n: cat.operaciones.filter((o) => o.faltan.length > 0).length, texto: 'sin instalar en esta máquina', alPulsar: () => navegar('/raphi/sistema') },
+            Boolean(consulta || categoria) && { n: lista.length, texto: 'a la vista' },
+          ] : undefined}>
+          <TextField size="small" placeholder="Buscar: unir, comprimir, foliar, heic…" value={consulta}
+            onChange={(e) => setConsulta(e.target.value)} sx={{ width: { xs: '100%', md: 320 }, '& .MuiOutlinedInput-root': { borderRadius: '22px', height: 44 } }}
+            inputProps={{ 'aria-label': 'Buscar una herramienta' }}
+            InputProps={{ startAdornment: <InputAdornment position="start"><SearchIcon /></InputAdornment> }} />
+        </FranjaTitulo>
         {error && <Alert severity="error">{error}</Alert>}
         <Box>
           <ElegirArchivos archivos={soltados} alCambiar={setSoltados} franja texto="Suelte un archivo y vea a qué se puede convertir"
@@ -131,9 +144,6 @@ export default function Herramientas() {
         )}
 
         <Stack direction={{ xs: 'column', md: 'row' }} spacing={2} alignItems={{ md: 'center' }} sx={{ minWidth: 0 }}>
-          <TextField size="small" placeholder="Buscar: unir, comprimir, foliar, heic…" value={consulta}
-            onChange={(e) => setConsulta(e.target.value)} sx={{ flex: { md: '0 0 320px' }, width: { xs: '100%', md: 'auto' } }}
-            InputProps={{ startAdornment: <InputAdornment position="start"><SearchIcon /></InputAdornment> }} />
           {/* En el celular, una sola fila que se desliza; en pantallas anchas, las que quepan. */}
           <Stack direction="row" spacing={0.75} useFlexGap
             sx={{ minWidth: 0, maxWidth: '100%', flexWrap: { xs: 'nowrap', md: 'wrap' }, overflowX: { xs: 'auto', md: 'visible' }, mx: { xs: -1, md: 0 }, px: { xs: 1, md: 0 },
@@ -159,7 +169,7 @@ export default function Herramientas() {
             </Box>
           )
         })}
-        {cat && !lista.length && <Typography color="text.secondary">Nada coincide con «{consulta}».</Typography>}
+        {cat && !lista.length && <VacioFicha icono={<SearchIcon />} titulo={`Nada coincide con «${consulta}».`} />}
       </Stack>
     </Marco>
   )
