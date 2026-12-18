@@ -17,6 +17,18 @@ retiraron el 2026-10-27; su historia queda abajo. Sin etiquetas de versión: por
 
 ### Sin publicar
 
+#### Corregido (2026-12-18, el video de Facebook que se congelaba)
+
+- **Un video bajado se ve entero aunque la grabación cambie de tamaño a mitad.** Edison bajó una grabación de un
+  vivo de Facebook (RSM Digital, 10 min) y al reproducirla el audio seguía y la imagen se quedaba quieta. El archivo
+  traía la imagen a cuatro tamaños alternados (1280×720, 640×360, 768×432 y 1024×576: el emisor bajó la calidad
+  cuando flaqueó su señal) y el MP4 solo declaraba el primero, así que los reproductores se pegaban en el primer
+  cambio, a los 6,85 s. `backends/video-downloader/lib/tamano_unico.py` revisa cada video ya bajado (solo los
+  cuadros clave, rápido) y, si tiene más de un tamaño, rehace la imagen al mayor, sin deformar y a un ritmo de cuadros
+  fijo, con el audio copiado; si tiene uno solo, no lo toca. yt-dlp lo corre con `--exec` en los modos con video
+  (`lib/options.sh`), así que entra sin reiniciar la API. Un tramo (`--clip`) ya salía con un solo tamaño. Prueba:
+  un video armado con dos tamaños sale con uno, con su duración y su audio.
+
 #### Cambiado (2026-12-13, la portada de la web)
 
 - **La portada de herramientas toma las superficies del mosaico** (el lenguaje del Inicio de Qillqa): la franja con el

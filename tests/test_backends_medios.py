@@ -133,6 +133,41 @@ def test_video_downloader_tramos_en_vivo():
         h.limites(lista, *h.leer_rango("50:00-70:00"), time.time())   # fuera de la ventana
 
 
+@requiere("ffmpeg")
+def test_video_downloader_un_solo_tamano(tmp_path):
+    """Un video que cambia de tamaño a mitad (como la grabación de un vivo de Facebook) sale con uno solo, el mayor,
+    con su duración y su audio; uno de un solo tamaño queda intacto. Sin red: el video se arma con ffmpeg."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("tamano_unico",
+                                                  BACKENDS / "video-downloader" / "lib" / "tamano_unico.py")
+    t = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(t)
+
+    def tramo(nombre, tam, tono):
+        ruta = tmp_path / nombre
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", f"testsrc=size={tam}:rate=15:duration=2",
+                        "-f", "lavfi", "-i", f"sine=frequency={tono}:duration=2", "-c:v", "libx264", "-g", "15",
+                        "-c:a", "aac", "-f", "mpegts", str(ruta)], check=True)
+        return ruta.read_bytes()
+
+    # dos tramos .ts pegados y pasados a MP4 sin recodificar: un solo encabezado y la imagen cambia a los 2 s
+    (tmp_path / "pegado.ts").write_bytes(tramo("a.ts", "640x360", 440) + tramo("b.ts", "320x180", 660))
+    video = tmp_path / "video.mp4"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(tmp_path / "pegado.ts"), "-c", "copy", str(video)],
+                   check=True)
+    assert t.tamanos(video) == [(640, 360), (320, 180)]
+    assert "Se rehará a 640×360" in t.unificar(video, simular=True)
+    assert t.tamanos(video) == [(640, 360), (320, 180)]          # simular no toca el archivo
+    assert "rehecha a 640×360" in t.unificar(video)
+    assert t.tamanos(video) == [(640, 360)]
+    info = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_type,duration", "-of", "csv=p=0",
+                           str(video)], capture_output=True, text=True).stdout
+    assert {l.split(",")[0] for l in info.split()} == {"video", "audio"}
+    assert all(abs(float(l.split(",")[1]) - 4) < 0.3 for l in info.split())
+    antes = video.stat().st_mtime_ns
+    assert t.unificar(video) == "" and video.stat().st_mtime_ns == antes   # ya tiene uno: no se toca
+
+
 @pytest.mark.skip(reason="red: --simulate <url> consulta el sitio con yt-dlp; ver test_video_downloader_help")
 def test_video_downloader_simulate():
     pass

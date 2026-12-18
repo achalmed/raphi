@@ -181,6 +181,15 @@ _opts_misc() {
     fi
 }
 
+# --- _opts_tamano() -------------------------------------------------------
+# Un solo tamaño de imagen: la grabación de un vivo (Facebook, por ejemplo) puede traer la imagen a varios
+# tamaños en el mismo archivo y entonces el reproductor congela la imagen en el primer cambio mientras el
+# audio sigue. lib/tamano_unico.py lo revisa en cada archivo ya terminado y, solo si hace falta, lo rehace.
+_opts_tamano() {
+    case "${OPT_MODE}" in video|best) ;; *) return 0 ;; esac
+    YTDLP_ARGS+=( --exec "after_move:python3 $(printf '%q' "${SCRIPT_DIR}/lib/tamano_unico.py") {}" )
+}
+
 # --- build_ytdlp_args() ----------------------------------------------------
 # Orquesta el ensamblado del array YTDLP_ARGS para los modos de descarga
 # (video/audio/best/subs). Los modos info/formats usan build_info_args.
@@ -197,6 +206,7 @@ build_ytdlp_args() {
     _opts_network
     _opts_archive
     _opts_misc
+    _opts_tamano
 
     # Modo subs: no descargar el video, solo los subtítulos
     [ "${OPT_MODE}" = "subs" ] && YTDLP_ARGS+=( --skip-download )

@@ -127,6 +127,7 @@ en mp4) y `jq` (resumen del modo `info`).
 | `lib/hls_tramo.py` | lee la ventana de rebobinado con la hora de cada segmento y baja solo los del tramo |
 | `lib/clipper_dash.sh` | `--clip` sobre grabaciones de vivos de Facebook (DASH «dynamic»): calibra y baja solo los segmentos del tramo |
 | `lib/downloader.sh` | lotes, un objetivo por modo, contadores de éxito y fallo |
+| `lib/tamano_unico.py` | tras cada video bajado: si la imagen cambia de tamaño a mitad (la grabación de un vivo de Facebook), lo rehace con uno solo, el mayor; si no, no lo toca |
 | `lib/summary.sh` | banner de configuración, confirmación, resumen y `--post-cmd` |
 
 ## Límite honesto
