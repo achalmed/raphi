@@ -31,3 +31,19 @@ test('en oscuro, el mismo tono subido de luz', () => {
   assert.equal(tonoDe('Organizar', false), '#2F6FDB')
   assert.notEqual(tonoDe('Organizar', true), '#2F6FDB')
 })
+
+test('la familia visual sale de lo que recibe la herramienta', async () => {
+  const { familiaDe, acentoDe, textoSeleccionar, ACENTO } = await import('../src/lib/identidad.ts')
+  const op = (o: Partial<{ id: string; categoria: string; entrada: string; extensiones: string[]; minimo_entradas: number }>) =>
+    ({ id: 'x', categoria: 'Organizar', entrada: 'pdf', extensiones: ['.pdf'], minimo_entradas: 1, ...o })
+  assert.equal(familiaDe(op({})), 'pdf')
+  assert.equal(familiaDe(op({ entrada: 'medios', categoria: 'Medios', extensiones: ['.jpg', '.png'] })), 'imagen')
+  assert.equal(familiaDe(op({ entrada: 'medios', categoria: 'Medios', extensiones: ['.mp3', '.wav'] })), 'medio')
+  assert.equal(familiaDe(op({ entrada: 'archivos', categoria: 'Archivos', extensiones: [] })), 'archivo')
+  assert.equal(familiaDe(op({ id: 'html_a_imagen', entrada: 'ninguna', categoria: 'Medios', extensiones: [], minimo_entradas: 0 })), 'imagen')
+  assert.equal(acentoDe(op({})), ACENTO.pdf)
+  assert.equal(textoSeleccionar(op({})), 'Seleccionar archivo PDF')
+  assert.equal(textoSeleccionar(op({ entrada: 'pdfs', minimo_entradas: 2 })), 'Seleccionar archivos PDF')
+  assert.equal(textoSeleccionar(op({ entrada: 'imagenes', categoria: 'Convertir', extensiones: ['.jpg'] })), 'Seleccionar imágenes')
+  assert.equal(textoSeleccionar(op({}), true), 'Seleccionar archivos PDF')
+})

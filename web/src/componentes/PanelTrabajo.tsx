@@ -70,8 +70,12 @@ function SeguirCon({ trabajo, salida }: { trabajo: Trabajo; salida: Salida }) {
   )
 }
 
-export default function PanelTrabajo({ trabajo: inicial, extra }: { trabajo: Trabajo; extra?: (t: Trabajo, s: Salida) => ReactNode }) {
-  const t = useTrabajo(inicial) ?? inicial
+/** `seguido`: la página ya sigue este trabajo con `useTrabajo` y pasa su última foto; el panel no lo vuelve a preguntar. */
+export default function PanelTrabajo({ trabajo: inicial, extra, seguido = false }: {
+  trabajo: Trabajo; extra?: (t: Trabajo, s: Salida) => ReactNode; seguido?: boolean
+}) {
+  const propio = useTrabajo(seguido ? null : inicial)
+  const t = seguido ? inicial : (propio ?? inicial)
   const terminado = TERMINADOS.has(t.estado)
   const estado = ESTADO[t.estado]
   const elementos = t.informe?.elementos ?? []

@@ -63,6 +63,16 @@ import RecordVoiceOverOutlined from '@mui/icons-material/RecordVoiceOverOutlined
 import WrapTextOutlined from '@mui/icons-material/WrapTextOutlined'
 import EventNoteOutlined from '@mui/icons-material/EventNoteOutlined'
 import DriveFileRenameOutlineOutlined from '@mui/icons-material/DriveFileRenameOutlineOutlined'
+import Rotate90DegreesCwOutlined from '@mui/icons-material/Rotate90DegreesCwOutlined'
+import PhotoFilterOutlined from '@mui/icons-material/PhotoFilterOutlined'
+import SentimentVerySatisfiedOutlined from '@mui/icons-material/SentimentVerySatisfiedOutlined'
+import GifBoxOutlined from '@mui/icons-material/GifBoxOutlined'
+import ZoomOutMapOutlined from '@mui/icons-material/ZoomOutMapOutlined'
+import HideImageOutlined from '@mui/icons-material/HideImageOutlined'
+import BlurOnOutlined from '@mui/icons-material/BlurOnOutlined'
+import SlideshowOutlined from '@mui/icons-material/SlideshowOutlined'
+import LanguageOutlined from '@mui/icons-material/LanguageOutlined'
+import ScreenshotMonitorOutlined from '@mui/icons-material/ScreenshotMonitorOutlined'
 import { modo } from '@qillqa/tiqsi'
 import { tinte, tonoDe } from '../lib/identidad'
 
@@ -86,6 +96,10 @@ const ICONOS: Record<string, SvgIconComponent> = {
   quitar_metadatos_archivo: LayersClearOutlined, comprimir_archivos: FolderZipOutlined, extraer_archivo: UnarchiveOutlined,
   descargar: DownloadOutlined, transcribir: RecordVoiceOverOutlined, ajustar_subtitulos: WrapTextOutlined,
   auditar_fechas_fotos: EventNoteOutlined, ordenar_fotos_por_fecha: DriveFileRenameOutlineOutlined,
+  girar_imagen: Rotate90DegreesCwOutlined, editar_foto: PhotoFilterOutlined, marca_agua_imagen: BrandingWatermarkOutlined,
+  crear_meme: SentimentVerySatisfiedOutlined, gif_animado: GifBoxOutlined, ampliar_imagen: ZoomOutMapOutlined,
+  quitar_fondo: HideImageOutlined, pixelar: BlurOnOutlined, recortar_pdf: CropOutlined, pdf_a_powerpoint: SlideshowOutlined,
+  html_a_pdf: LanguageOutlined, html_a_imagen: ScreenshotMonitorOutlined,
 }
 
 export const iconoDe = (id: string): SvgIconComponent => ICONOS[id] ?? BuildOutlined

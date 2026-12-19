@@ -14,6 +14,7 @@ pillow-heif==1.8.1
 openpyxl==3.1.5
 PyYAML==6.0.3
 pyhanko==0.29.0                 # MIT: verificar firmas digitales (PAdES) con su cadena
+python-pptx>=1.0               # MIT: «PDF a PowerPoint» (sin él, la herramienta se ve con lo que le falta)
 
 # Backends de medios (llegaron de scripts-linux el 2026-10-31); Whisper es programa del sistema.
 # yt-dlp NO: lo fija Raphi porque envejece en semanas (YouTube cambia su API y una versión de hace

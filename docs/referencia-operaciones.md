@@ -167,6 +167,28 @@ Word, PowerPoint, Excel, PDF y más a Markdown con su frontmatter (con docflow, 
 
 Entrada: documentos (cada archivo por su lado) · .doc .docx .dotx .odt .rtf .txt .xls .xlsx .ods .csv .ppt .pptx .odp .html .htm .epub .pdf .md .tex · necesita: pandoc.
 
+### `pdf_a_powerpoint` — PDF a PowerPoint
+
+Cada página del PDF pasa a ser una diapositiva de un PPTX, con la misma apariencia.
+
+Entrada: pdf (cada archivo por su lado) · .pdf · necesita: pymupdf, pptx.
+
+| opción | qué es | tipo | por omisión |
+|---|---|---|---|
+| `--ppp` | Resolución (ppp) | entero | `150` |
+| `--paginas` | Páginas (vacío = todas) | paginas |  |
+
+### `html_a_pdf` — HTML a PDF
+
+Pega la dirección de una página web y obtén un PDF de ella, como al imprimirla.
+
+Entrada: ninguna (todas juntas) · necesita: nada aparte.
+
+| opción | qué es | tipo | por omisión |
+|---|---|---|---|
+| `--url` | Dirección de la página (https://…) | texto |  |
+| `--fondo` | Imprimir colores e imágenes de fondo | casilla | `True` |
+
 ### `tablas_a_excel` — Tablas a Excel
 
 Encuentra las tablas del PDF y deja cada una en una hoja de Excel.
@@ -244,6 +266,22 @@ Entrada: pdf (cada archivo por su lado) · .pdf · necesita: pymupdf.
 | `--formato` | Formato | opcion: png · jpg · webp | `png` |
 
 ## Editar
+
+### `recortar_pdf` — Recortar PDF
+
+Quita los márgenes en blanco (solo) o los milímetros que se digan de cada lado, en todas o en algunas páginas.
+
+Entrada: pdf (cada archivo por su lado) · .pdf · necesita: pymupdf.
+
+| opción | qué es | tipo | por omisión |
+|---|---|---|---|
+| `--modo` | Cómo | opcion: auto · margenes | `auto` |
+| `--holgura` | Holgura alrededor del contenido (mm) | decimal | `3.0` |
+| `--arriba` | Arriba (mm) | decimal | `10.0` |
+| `--abajo` | Abajo (mm) | decimal | `10.0` |
+| `--izquierda` | Izquierda (mm) | decimal | `10.0` |
+| `--derecha` | Derecha (mm) | decimal | `10.0` |
+| `--paginas` | Páginas (vacío = todas) | paginas |  |
 
 ### `marca_agua` — Marca de agua
 
@@ -702,6 +740,128 @@ Entrada: archivos (cada archivo por su lado) · necesita: exiftool.
 |---|---|---|---|
 | `--incrustar` | Escribir la fecha en EXIF/QuickTime | casilla | `True` |
 | `--nombre-manda` | Fotos escaneadas: el nombre manda sobre el EXIF | casilla | `False` |
+
+### `girar_imagen` — Girar imagen
+
+Gira muchas fotos a la vez 90°, 180° o 270°, o las voltea como en un espejo.
+
+Entrada: medios (cada archivo por su lado) · .jpg .jpeg .png .webp .heic .heif .avif .tif .tiff .bmp .gif .svg · necesita: PIL.
+
+| opción | qué es | tipo | por omisión |
+|---|---|---|---|
+| `--angulo` | Girar | opcion: 0 · 90 · 180 · 270 | `90` |
+| `--voltear` | Voltear | opcion:  · horizontal · vertical |  |
+| `--calidad` | Calidad | entero | `92` |
+
+### `editar_foto` — Editor de fotos
+
+Brillo, contraste, saturación y nitidez; filtros (blanco y negro, sepia, desenfoque…) y un marco de color.
+
+Entrada: medios (cada archivo por su lado) · .jpg .jpeg .png .webp .heic .heif .avif .tif .tiff .bmp .gif .svg · necesita: PIL.
+
+| opción | qué es | tipo | por omisión |
+|---|---|---|---|
+| `--filtro` | Filtro | opcion:  · blanco_negro · sepia · desenfoque · enfocar · invertir · contorno |  |
+| `--brillo` | Brillo (1 = igual) | decimal | `1.0` |
+| `--contraste` | Contraste (1 = igual) | decimal | `1.0` |
+| `--saturacion` | Saturación (1 = igual, 0 = gris) | decimal | `1.0` |
+| `--nitidez` | Nitidez (1 = igual) | decimal | `1.0` |
+| `--marco` | Marco (px, 0 = sin marco) | entero | `0` |
+| `--color-marco` | Color del marco | color | `#ffffff` |
+| `--calidad` | Calidad | entero | `90` |
+
+### `marca_agua_imagen` — Marca de agua en imagen
+
+Pone un texto sobre las fotos: en una esquina, al centro o en mosaico, con su color, tamaño y transparencia.
+
+Entrada: medios (cada archivo por su lado) · .jpg .jpeg .png .webp .heic .heif .avif .tif .tiff .bmp .gif .svg · necesita: PIL.
+
+| opción | qué es | tipo | por omisión |
+|---|---|---|---|
+| `--texto` | Texto | texto | `© Raphi` |
+| `--posicion` | Dónde | opcion: centro · arriba-izquierda · arriba-derecha · abajo-izquierda · abajo-derecha · mosaico | `abajo-derecha` |
+| `--tamano` | Tamaño (% del ancho) | entero | `6` |
+| `--opacidad` | Opacidad (%) | entero | `50` |
+| `--color` | Color | color | `#ffffff` |
+| `--angulo` | Ángulo (°) | entero | `0` |
+| `--calidad` | Calidad | entero | `90` |
+
+### `crear_meme` — Crear meme
+
+Texto arriba y abajo, en letras blancas con borde negro, sobre su propia imagen.
+
+Entrada: medios (cada archivo por su lado) · .jpg .jpeg .png .webp .heic .heif .avif .tif .tiff .bmp .gif .svg · necesita: PIL.
+
+| opción | qué es | tipo | por omisión |
+|---|---|---|---|
+| `--arriba` | Texto de arriba | texto |  |
+| `--abajo` | Texto de abajo | texto |  |
+| `--tamano` | Tamaño de la letra (% del alto) | entero | `10` |
+| `--mayusculas` | En mayúsculas | casilla | `True` |
+| `--color` | Color | color | `#ffffff` |
+| `--borde` | Color del borde | color | `#000000` |
+
+### `gif_animado` — Crear GIF animado
+
+Junta varias imágenes, en el orden dado, en un GIF que se mueve.
+
+Entrada: imagenes (todas juntas) · .jpg .jpeg .png .webp .heic .heif .avif .tif .tiff .bmp .gif .svg · necesita: PIL.
+
+| opción | qué es | tipo | por omisión |
+|---|---|---|---|
+| `--nombre` | Nombre del archivo | texto | `animado` |
+| `--duracion` | Cada cuadro (milisegundos) | entero | `500` |
+| `--ancho` | Ancho (px) | entero | `640` |
+| `--bucle` | Repetir sin fin | casilla | `True` |
+
+### `ampliar_imagen` — Ampliar imagen
+
+Agranda una foto 2, 3 o 4 veces con un remuestreo cuidadoso y un toque de nitidez.
+
+Entrada: medios (cada archivo por su lado) · .jpg .jpeg .png .webp .heic .heif .avif .tif .tiff .bmp .gif .svg · necesita: PIL.
+
+| opción | qué es | tipo | por omisión |
+|---|---|---|---|
+| `--factor` | Ampliar | opcion: 2 · 3 · 4 | `2` |
+| `--nitidez` | Realzar bordes | casilla | `True` |
+| `--calidad` | Calidad | entero | `92` |
+
+### `quitar_fondo` — Eliminar fondo
+
+Quita el fondo liso (blanco, de color o de estudio) que rodea al objeto y deja un PNG transparente.
+
+Entrada: medios (cada archivo por su lado) · .jpg .jpeg .png .webp .heic .heif .avif .tif .tiff .bmp .gif .svg · necesita: PIL, numpy.
+
+| opción | qué es | tipo | por omisión |
+|---|---|---|---|
+| `--tolerancia` | Tolerancia (qué tan distinto puede ser el fondo) | entero | `40` |
+| `--relleno` | Poner otro color en vez de transparencia (vacío = transparente) | color |  |
+
+### `pixelar` — Pixelar o desenfocar
+
+Oculta una cara, una placa o un dato: pixela o desenfoca la zona marcada (o toda la imagen).
+
+Entrada: medios (cada archivo por su lado) · .jpg .jpeg .png .webp .heic .heif .avif .tif .tiff .bmp .gif .svg · necesita: PIL.
+
+| opción | qué es | tipo | por omisión |
+|---|---|---|---|
+| `--caja` | Zona (x,y,ancho,alto) (En píxeles; vacío = toda la imagen) | texto |  |
+| `--efecto` | Efecto | opcion: pixelar · desenfocar · tapar | `pixelar` |
+| `--intensidad` | Intensidad | entero | `12` |
+| `--calidad` | Calidad | entero | `90` |
+
+### `html_a_imagen` — HTML a imagen
+
+Una captura de una página web en PNG o JPG, del ancho que diga.
+
+Entrada: ninguna (todas juntas) · necesita: nada aparte.
+
+| opción | qué es | tipo | por omisión |
+|---|---|---|---|
+| `--url` | Dirección de la página (https://…) | texto |  |
+| `--formato` | Formato | opcion: png · jpg | `png` |
+| `--ancho` | Ancho de la ventana (px) | entero | `1280` |
+| `--alto` | Alto de la captura (px) | entero | `2000` |
 
 ### `extraer_subtitulos` — Extraer subtítulos
 

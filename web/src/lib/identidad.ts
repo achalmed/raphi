@@ -61,3 +61,48 @@ export function acepta(op: ConEntrada): string {
   if (formatos.length === 1) return op.minimo_entradas >= 2 ? `Dos o más ${formatos[0]}` : formatos[0]
   return formatos.length <= 4 ? formatos.join(', ') : `${formatos.slice(0, 3).join(', ')} y ${formatos.length - 3} más`
 }
+
+// --- El aire de los sitios de herramientas en línea (2026-12-19) ----------------------------------------------------
+// Cada herramienta pertenece a una familia visual, por lo que recibe: los PDF van en rojo, las imágenes en azul, el
+// audio y el video en violeta y los demás archivos en verde. Ese tono pinta el botón grande de elegir archivos, el de
+// procesar y lo que se resalta al soltar; el ícono conserva el de su categoría.
+
+export type Familia = 'pdf' | 'imagen' | 'medio' | 'archivo'
+
+export const ACENTO: Record<Familia, string> = { pdf: '#E5322D', imagen: '#2F7BF5', medio: '#8A4FD8', archivo: '#3E8E41' }
+
+const EXT_IMAGEN = new Set(['.jpg', '.jpeg', '.png', '.webp', '.heic', '.heif', '.avif', '.tif', '.tiff', '.bmp', '.gif', '.svg'])
+const EXT_MEDIO = new Set(['.mp3', '.m4a', '.aac', '.flac', '.opus', '.ogg', '.wav', '.mp4', '.mov', '.mkv', '.webm', '.avi', '.m4v', '.srt', '.vtt'])
+
+interface ConFamilia extends ConEntrada {
+  id: string
+  categoria: string
+}
+
+/** La familia visual de una herramienta: por lo que recibe (y, sin archivos, por lo que entrega). */
+export function familiaDe(op: ConFamilia): Familia {
+  const ext = op.extensiones.map((e) => e.toLowerCase())
+  if (op.entrada === 'pdf' || op.entrada === 'pdfs' || op.entrada === 'documentos' || (ext.length && ext.every((e) => e === '.pdf'))) return 'pdf'
+  if (op.entrada === 'imagenes' || (ext.length && ext.every((e) => EXT_IMAGEN.has(e)))) return 'imagen'
+  if (ext.length && ext.every((e) => EXT_MEDIO.has(e) || EXT_IMAGEN.has(e))) return 'medio'
+  if (op.entrada === 'ninguna') return op.id.includes('imagen') ? 'imagen' : op.categoria === 'Medios' ? 'medio' : 'pdf'
+  return op.categoria === 'Medios' ? 'medio' : op.categoria === 'Archivos' ? 'archivo' : 'pdf'
+}
+
+export const acentoDe = (op: ConFamilia): string => ACENTO[familiaDe(op)]
+
+/** El texto del botón grande de la portada de una herramienta: «Seleccionar archivos PDF», «Seleccionar imagen»…
+ *  `multiple`: si la página deja elegir varios (sin él, se deduce de lo que recibe). */
+export function textoSeleccionar(op: ConFamilia, multiple?: boolean): string {
+  const varios = multiple ?? (op.minimo_entradas !== 1 || op.entrada !== 'pdf')
+  const familia = familiaDe(op)
+  if (op.entrada === 'archivos' && !op.extensiones.length) return varios ? 'Seleccionar archivos' : 'Seleccionar archivo'
+  if (familia === 'pdf') return op.extensiones.every((e) => e === '.pdf') ? (varios ? 'Seleccionar archivos PDF' : 'Seleccionar archivo PDF')
+                                                                          : 'Seleccionar documentos'
+  if (familia === 'imagen') return varios ? 'Seleccionar imágenes' : 'Seleccionar imagen'
+  return varios ? 'Seleccionar archivos' : 'Seleccionar archivo'
+}
+
+/** Las herramientas que llegaron con el aire nuevo: llevan la etiqueta «¡Nuevo!» en su tarjeta. */
+export const NUEVAS = new Set(['girar_imagen', 'editar_foto', 'marca_agua_imagen', 'crear_meme', 'gif_animado', 'ampliar_imagen',
+  'quitar_fondo', 'pixelar', 'recortar_pdf', 'pdf_a_powerpoint', 'html_a_pdf', 'html_a_imagen'])

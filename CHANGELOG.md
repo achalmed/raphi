@@ -17,6 +17,21 @@ retiraron el 2026-10-27; su historia queda abajo. Sin etiquetas de versión: por
 
 ### Sin publicar
 
+#### Añadido (2026-12-19, el aire de iLovePDF e iLoveIMG)
+
+- **La web se ve y se usa como los sitios de herramientas en línea.** La portada lleva el título grande al centro,
+  las categorías en píldoras (con «Recetas» como una más) y cada herramienta en una tarjeta grande con su ícono,
+  nombre y qué hace; las nuevas llevan «¡Nuevo!». Cada herramienta va en tres pasos: la portada con el botón grande
+  «Seleccionar archivos…» (toda la página recibe lo soltado), la mesa con los archivos en tarjetas con miniatura
+  (quitar, mover, «+» para añadir) y las opciones a la derecha con el botón grande que la corre, y «¡Listo!» con la
+  descarga grande y «Seguir con…». El tono sale de lo que recibe la herramienta: rojo los PDF, azul las imágenes,
+  violeta audio y video, verde los demás archivos (`web/src/lib/identidad.ts`, `web/src/componentes/Subida.tsx`).
+- **Doce herramientas que tenían esos sitios y Raphi no** (`raphi/motor/imagen_editar.py`, todas locales): girar
+  imagen, editor de fotos (brillo, contraste, saturación, nitidez, filtros y marco), marca de agua en imagen, crear
+  meme, crear GIF animado, ampliar imagen (2×, 3×, 4×), eliminar fondo (el fondo liso unido a los bordes, a PNG
+  transparente), pixelar o desenfocar una zona, recortar PDF (al contenido o por márgenes), PDF a PowerPoint (pide
+  `python-pptx`), HTML a PDF y HTML a imagen (con Chrome sin ventana). Pruebas en `tests/test_imagen_editar.py`.
+
 #### Corregido (2026-12-18, el video de Facebook que se congelaba)
 
 - **Un video bajado se ve entero aunque la grabación cambie de tamaño a mitad.** Edison bajó una grabación de un
