@@ -22,14 +22,18 @@ from subprocess import run
 from typing import List, Optional
 
 import config
+from lib import motor_liviano
 
 
 def build_whisper_command(media_path: Path, task: str, model: str,
                           language: Optional[str], output_dir: Path,
                           output_format: str) -> list:
-    """Builds the whisper argv for one media file."""
+    """Builds the whisper argv for one media file (the light engine first, if installed)."""
+    light = motor_liviano.python_liviano()
+    program = ([str(light), str(Path(motor_liviano.__file__).resolve())]
+               if light else ["whisper"])
     command = [
-        "whisper", str(media_path),
+        *program, str(media_path),
         "--model", model,
         "--task", task,
         "--output_dir", str(output_dir),

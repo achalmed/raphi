@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import List, Tuple, Union
 
 import config
+from lib import motor_liviano
 
 InputItem = Tuple[str, Union[str, Path]]  # (kind, url-or-path)
 
@@ -88,7 +89,10 @@ def validate_dependencies(kinds: List[str], shorten: bool, output_format: str,
     missing = []
     if any(kind in ("url", "media") for kind in kinds):
         # ffmpeg is required by Whisper itself to decode any input.
-        missing += [b for b in ("whisper", "ffmpeg") if shutil.which(b) is None]
+        # The light engine (faster-whisper) replaces the `whisper` CLI.
+        needed = (("ffmpeg",) if motor_liviano.python_liviano()
+                  else ("whisper", "ffmpeg"))
+        missing += [b for b in needed if shutil.which(b) is None]
     if "url" in kinds and shutil.which("yt-dlp") is None:
         missing.append("yt-dlp")
     if _will_shorten(kinds, shorten, output_format) \

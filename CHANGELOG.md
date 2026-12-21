@@ -17,6 +17,19 @@ retiraron el 2026-10-27; su historia queda abajo. Sin etiquetas de versión: por
 
 ### Sin publicar
 
+#### Añadido (2026-12-21, transcribir en una laptop sin tarjeta gráfica)
+
+- **El motor liviano de Whisper** (`backends/whisper-transcriber/lib/motor_liviano.py`): si está instalado
+  `faster-whisper` en su entorno aparte (`~/.local/share/raphi/whisper` o `RAPHI_WHISPER_DIR`), `transcribir` lo usa en
+  lugar del CLI `whisper`, con las mismas salidas. Dice cuánto lleva mientras trabaja, con la mitad de los hilos y
+  prioridad baja. Sin él, todo sigue como antes.
+- **`contrato.ejecutar` acepta `progreso` y `cancelado`**, para que quien monta Raphi muestre el avance o lo detenga.
+
+#### Corregido (2026-12-21)
+
+- **Cancelar detiene también lo que lanzó el backend.** Se mataba solo al primer programa, y Whisper o ffmpeg podían
+  seguir horas sin dueño (`raphi/motor/utiles.py`).
+
 #### Añadido (2026-12-19, el aire de iLovePDF e iLoveIMG)
 
 - **La web se ve y se usa como los sitios de herramientas en línea.** La portada lleva el título grande al centro,

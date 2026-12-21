@@ -24,15 +24,19 @@ async def operaciones() -> list[dict]:
 
 
 async def ejecutar(operacion: str, rutas: list[str | Path], params: dict | None = None, *,
-                   destino: str | Path | None = None, simular: bool = False) -> dict:
-    """Corre una operación (o «receta:<id>») y devuelve su informe (`Informe.a_dict()`)."""
+                   destino: str | Path | None = None, simular: bool = False, progreso=None, cancelado=None) -> dict:
+    """Corre una operación (o «receta:<id>») y devuelve su informe (`Informe.a_dict()`).
+
+    `progreso(fracción, mensaje)` y `cancelado() -> bool` (2026-12-21) se llaman desde el hilo del motor: para lo que
+    tarda (transcribir una reunión), quien lo pide muestra el avance y puede detenerlo."""
     from raphi import motor, recetas
     if operacion.startswith("receta:"):
         r = recetas.buscar(operacion.split(":", 1)[1])
-        informe = await asyncio.to_thread(recetas.aplicar, r, rutas, destino=destino, simular=simular)
+        informe = await asyncio.to_thread(recetas.aplicar, r, rutas, destino=destino, simular=simular,
+                                          progreso=progreso, cancelado=cancelado)
     else:
         informe = await asyncio.to_thread(motor.ejecutar, operacion, rutas, params or {}, destino=destino,
-                                          simular=simular)
+                                          simular=simular, progreso=progreso, cancelado=cancelado)
     return informe.a_dict()
 
 

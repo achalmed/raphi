@@ -466,8 +466,14 @@ def transcribir(ctx):
              "-l", ctx.p("idioma"), "-t", ctx.p("tarea"), "-f", ctx.p("formato")]
     if ctx.p("cortos") and ctx.p("formato") in ("srt", "all"):
         orden.append("--shorten-srt")
-    ctx.avisar(0.05, f"Transcribiendo {ctx.entrada.name} (puede tardar)")
-    correr(orden, timeout=12 * HORAS, mensaje="Whisper falló")
+    mensaje = f"Transcribiendo {ctx.entrada.name} (puede tardar)"
+    ctx.avisar(0.05, mensaje)
+
+    def al_leer(linea: str) -> None:                       # el motor liviano dice cuánto lleva («AVANCE 0.42»)
+        if linea.startswith("AVANCE "):
+            ctx.avisar(0.05 + 0.9 * float(linea.split()[1]), mensaje)
+
+    correr_en_vivo(orden, al_leer, timeout=12 * HORAS, mensaje="Whisper falló")
     return Resultado(_traer(ctx, temporal, ctx.destino, nombre=lambda p: p.stem))
 
 

@@ -221,7 +221,21 @@ def ruta_programa(nombre: str) -> str | None:
     candidato = carpeta_propia() / nombre if carpeta_propia() else None
     if candidato and candidato.exists():
         return str(candidato)
+    if nombre == "whisper" and (liviano := whisper_liviano()):
+        return str(liviano)
     return shutil.which(nombre)
+
+
+def whisper_liviano() -> Path | None:
+    """El Python del entorno aparte de faster-whisper, si está instalado (2026-12-21). La misma regla que
+    `backends/whisper-transcriber/lib/motor_liviano.py`, que es quien lo corre y explica cómo se instala."""
+    base = os.environ.get("RAPHI_WHISPER_DIR")
+    carpeta = Path(base).expanduser() if base else (
+        Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share") / "raphi" / "whisper")
+    python = carpeta / "bin" / "python"
+    if python.exists() and any(carpeta.glob("lib/python*/site-packages/faster_whisper")):
+        return python
+    return None
 
 
 def carpeta_propia() -> Path | None:

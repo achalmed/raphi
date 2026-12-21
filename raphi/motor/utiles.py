@@ -5,6 +5,7 @@ import os
 import sys
 import re
 import shutil
+import signal
 import subprocess
 from pathlib import Path
 
@@ -103,7 +104,7 @@ def correr_en_vivo(orden: list[str], al_leer, *, timeout: int = 600, entorno: di
     env = _entorno(entorno)
     try:
         proceso = subprocess.Popen(orden, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env=env,
-                                   errors="replace")
+                                   errors="replace", start_new_session=os.name != "nt")
     except FileNotFoundError as e:
         raise ErrorOperacion(f"Falta el programa «{orden[0]}».") from e
     ultimas: deque[str] = deque(maxlen=6)
@@ -118,7 +119,12 @@ def correr_en_vivo(orden: list[str], al_leer, *, timeout: int = 600, entorno: di
                 raise ErrorOperacion(f"«{orden[0]}» tardó más de {timeout} s y se detuvo.")
         proceso.wait()
     except BaseException:
-        proceso.kill()
+        # El grupo entero (2026-12-21): un backend lanza a su vez otro programa (Whisper, ffmpeg) y matar solo al
+        # primero dejaba al segundo trabajando horas sin dueño.
+        try:
+            os.killpg(proceso.pid, signal.SIGKILL)
+        except (AttributeError, ProcessLookupError, PermissionError):
+            proceso.kill()
         proceso.wait()
         raise
     if proceso.returncode != 0:

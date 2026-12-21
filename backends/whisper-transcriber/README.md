@@ -81,6 +81,18 @@ Requisitos (`requirements.txt` y sistema): `openai-whisper` (el CLI `whisper`) y
 transcribir; `yt-dlp` solo con URL; `pysrt` solo para acortar. El validador exige únicamente lo que la ejecución
 concreta necesita.
 
+**El motor liviano** (2026-12-21): si existe `~/.local/share/raphi/whisper` (o `RAPHI_WHISPER_DIR`) con `faster-whisper`
+instalado, se usa en lugar del CLI `whisper`: mismos modelos y mismas salidas, sin PyTorch y varias veces más rápido en
+CPU. Vive en su propio entorno y corre con la mitad de los hilos y prioridad baja. Se instala así (cerca de 1 GB con el
+modelo `small`, que se baja la primera vez):
+
+```bash
+python3 -m venv ~/.local/share/raphi/whisper
+~/.local/share/raphi/whisper/bin/pip install faster-whisper
+```
+
+Para volver al CLI de siempre basta quitar esa carpeta.
+
 ## Estructura
 
 | archivo | qué hace |
@@ -93,7 +105,8 @@ concreta necesita.
 | `lib/logger.py` | envoltorio del logger común (carpeta core del espacio de trabajo, py-common) |
 | `lib/validator.py` | clasifica entradas, comprueba idioma, permisos, dependencias necesarias y carpeta de salida |
 | `lib/downloader.py` | `yt-dlp` sin shell: audio en mp3, nombre seguro, sin listas; mueve el mp3 con `--keep-audio` |
-| `lib/transcriber.py` | ejecuta `whisper`; en traducción escribe en una carpeta temporal y mueve las salidas con la etiqueta `.en` |
+| `lib/motor_liviano.py` | faster-whisper en su entorno aparte: cuándo se usa, y el programa que lo corre |
+| `lib/transcriber.py` | ejecuta `whisper` o el motor liviano; en traducción escribe en una carpeta temporal y mueve las salidas con la etiqueta `.en` |
 | `lib/subtitle_shortener.py` | reparte el texto de cada subtítulo en líneas cortas y guarda el `_acortado.srt` |
 
 ## Límite honesto
