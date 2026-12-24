@@ -109,3 +109,10 @@ def test_la_barra_de_estado_no_repite_la_cola():
     assert "espacio.fijarResumen(herramientas.resumen)" in aplicacion and "trabajos.resumen}" not in aplicacion
     panel = (STUDIO / "qml" / "componentes" / "PanelCola.qml").read_text(encoding="utf-8")
     assert '" en cola"' not in panel and "Elige una herramienta y procesa" not in panel      # las cifras, solo en el filtro
+
+
+def test_las_areas_caben_en_una_ventana_estrecha():
+    """A 1024 px las ocho áreas no cabían y la última quedaba cortada: en estrecho van sin icono ni cifra."""
+    barra = (STUDIO / "qml" / "componentes" / "BarraEstudio.qml").read_text(encoding="utf-8")
+    assert "readonly property bool conCifras: width >= Kirigami.Units.gridUnit * 64" in barra
+    assert 'icono: barra.conCifras ? a.icono : ""' in barra and 'contador: barra.conCifras ? (barra.h.porArea[a.nombre] || 0) : ""' in barra

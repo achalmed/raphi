@@ -68,6 +68,12 @@ def main() -> int:
         env = entorno_de_captura(carpeta / "entorno", args.esquema or None)
         env.update({k: v for k, v in m.entorno.items() if not k.startswith("XDG_")})
         env.update({"RAPHI_STUDIO_CAPTURA": str(carpeta), "RAPHI_STUDIO_MUESTRA": str(m.raiz), "PYTHONPATH": str(REPO)})
+        # el motor mira si Whisper está instalado en la carpeta de datos (`raphi/whisper`): se enlaza la de la máquina, solo
+        # para leer, y así el catálogo dice lo que de verdad falta aquí (los trabajos de la captura van a RAPHI_DIR, temporal)
+        whisper = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share") / "raphi" / "whisper"
+        if whisper.is_dir():
+            (Path(env["XDG_DATA_HOME"]) / "raphi").mkdir(parents=True, exist_ok=True)
+            (Path(env["XDG_DATA_HOME"]) / "raphi" / "whisper").symlink_to(whisper, target_is_directory=True)
         if "GUI_COMUN_DIR" not in env:
             import gui_comun
             env["GUI_COMUN_DIR"] = str(Path(gui_comun.__file__).resolve().parents[1])

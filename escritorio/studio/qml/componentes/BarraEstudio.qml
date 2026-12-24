@@ -17,6 +17,8 @@ QQC2.ToolBar {
     position: QQC2.ToolBar.Header
     Accessible.name: "Barra del estudio"
     // en una ventana angosta el panel de la cola no cabe al lado: el botón lleva a la cola y vuelve
+    // en una ventana estrecha las áreas van sin icono ni cifra: así caben las ocho sin desplazar la fila
+    readonly property bool conCifras: width >= Kirigami.Units.gridUnit * 64
     property bool angosta: false
     readonly property int pendientes: t.contadores.en_curso + t.contadores.en_cola
     signal aceptada()
@@ -95,7 +97,7 @@ QQC2.ToolBar {
                 id: selector
                 titulo: "Áreas del catálogo"
                 compacto: barra.width < Kirigami.Units.gridUnit * 80
-                opciones: barra.e.areas.map(a => ({ clave: a.nombre, texto: a.texto, icono: a.icono, contador: barra.h.porArea[a.nombre] || 0,
+                opciones: barra.e.areas.map(a => ({ clave: a.nombre, texto: a.texto, icono: barra.conCifras ? a.icono : "", contador: barra.conCifras ? (barra.h.porArea[a.nombre] || 0) : "",
                                                      descripcion: a.descripcion || "Todas las herramientas y recetas",
                                                      visible: a.nombre === "" || (barra.h.porArea[a.nombre] || 0) > 0 }))
                 actual: barra.e.area
