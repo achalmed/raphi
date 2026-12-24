@@ -58,23 +58,16 @@ def main() -> int:
         if not hay_gui_comun():
             print("capturar.py: falta gui_comun (pip, o GUI_COMUN_DIR)", file=sys.stderr)
             return 2
-        from gui_comun.galeria.esquema import entorno_con_esquema
+        from gui_comun.galeria.captura import entorno_de_captura
         from escritorio.studio import muestra
         carpeta = Path(tempfile.mkdtemp(prefix="raphi-studio-captura-", dir="/tmp"))   # fuera de la carpeta de inicio
         m = muestra.crear(carpeta / "muestra")
-        hogar = Path(m.entorno["HOME"])
-        config_usuario = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
-        for nombre in ("kdeglobals", "kcminputrc", "Kvantum", "fontconfig"):
-            origen = config_usuario / nombre
-            if origen.is_dir():
-                shutil.copytree(origen, hogar / ".config" / nombre, dirs_exist_ok=True)
-            elif origen.is_file():
-                shutil.copy2(origen, hogar / ".config" / nombre)
-        env = entorno_con_esquema(Path(args.esquema).expanduser(), hogar / ".config") if args.esquema else dict(os.environ, XDG_CONFIG_HOME=str(hogar / ".config"))
-        env.update(m.entorno)
-        env.update({"XDG_DATA_HOME": str(Path.home() / ".local" / "share"), "RAPHI_STUDIO_CAPTURA": str(carpeta), "QT_QPA_PLATFORM": "offscreen",
-                    "RAPHI_STUDIO_MUESTRA": str(m.raiz), "PYTHONPATH": str(REPO)})
-        env.setdefault("QT_QPA_PLATFORMTHEME", "kde")
+        # el entorno común de los capturadores de la familia (gui-comun 4.6): configuración, caché y datos temporales, el
+        # aspecto del usuario (fuente, Kvantum) y sus iconos solo para leer, el esquema pedido y sin pantalla; de la
+        # muestra, la carpeta de inicio y la del motor
+        env = entorno_de_captura(carpeta / "entorno", args.esquema or None)
+        env.update({k: v for k, v in m.entorno.items() if not k.startswith("XDG_")})
+        env.update({"RAPHI_STUDIO_CAPTURA": str(carpeta), "RAPHI_STUDIO_MUESTRA": str(m.raiz), "PYTHONPATH": str(REPO)})
         if "GUI_COMUN_DIR" not in env:
             import gui_comun
             env["GUI_COMUN_DIR"] = str(Path(gui_comun.__file__).resolve().parents[1])

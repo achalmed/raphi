@@ -1,4 +1,4 @@
-"""Raphi Studio (escritorio/studio, QML + Kirigami sobre gui-comun desde el 2026-11-02; hoy 4.4 o posterior): lo que se prueba con el
+"""Raphi Studio (escritorio/studio, QML + Kirigami sobre gui-comun desde el 2026-11-02; hoy 4.6 o posterior): lo que se prueba con el
 .venv del repo (este pytest), sin Qt: cada operación cae en una familia por su ficha, el corredor del motor devuelve
 las fichas y corre un trabajo simulado, y la regla de R4/R9: ninguna pantalla a mano (el studio no nombra operaciones
 salvo en familias.py). La ventana (QML, el Python del sistema) se prueba con tests/run.sh (tests/studio/)."""

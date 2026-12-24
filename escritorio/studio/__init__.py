@@ -1,4 +1,4 @@
-"""Raphi Studio: el escritorio nativo de Raphi en la familia de los studios (QML + Kirigami sobre gui-comun 4.4 o posterior).
+"""Raphi Studio: el escritorio nativo de Raphi en la familia de los studios (QML + Kirigami sobre gui-comun 4.6 o posterior).
 
 Revisa R4 sin volver a la duplicación (`docs/decisiones.md`, R9 del 2026-10-31 y la entrada del 2026-11-02): sus
 pantallas no se escriben a mano; las opciones de cada herramienta se arman de la ficha del motor (`PaginaFormulario`
@@ -19,8 +19,8 @@ APP_NAME = "Raphi Studio"
 ORG_NAME = "achalma"
 VARIABLE_GUI_COMUN = "GUI_COMUN_DIR"
 # La versión más vieja de gui-comun con la que carga el QML: SelectorSegmentado, BotonPrincipal y BotonCierre son de la
-# 4.2 y FondoSeleccion de la 4.4. `install.sh` no puede instalar una etiqueta anterior (tests/test_studio.py).
-GUI_COMUN_MINIMA = (4, 4)
+# 4.2, FondoSeleccion de la 4.4 y las medidas con nombre (`GuiComun.Diseno`) y `entorno_de_captura` de la 4.6. `install.sh` no puede instalar una etiqueta anterior (tests/test_studio.py).
+GUI_COMUN_MINIMA = (4, 6)
 
 
 def hay_gui_comun() -> bool:
