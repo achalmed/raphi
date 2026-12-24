@@ -1,7 +1,8 @@
 // BarraEstudio — la barra de arriba de Raphi Studio: volver al catálogo, la búsqueda rápida de herramientas (Ctrl+F),
 // las áreas del catálogo con cuántas herramientas tiene cada una, Simular (F5) y Procesar (Ctrl+Intro) cuando hay una
-// herramienta abierta, y la cola con lo que tiene en curso y pendiente (Ctrl+3). Las entradas, desde el taller del
-// 2026-11-18, en la zona para soltar de debajo (ZonaSoltar).
+// herramienta abierta, y el botón de la cola, que pliega o muestra su panel (F9) y dice cuánto hay en curso y esperando.
+// Las entradas, desde el taller del 2026-11-18, en la zona para soltar de debajo (ZonaSoltar). Desde la búsqueda, Intro
+// abre la primera herramienta que quedó y la flecha abajo pasa a la paleta (`aceptada`, `bajar`).
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls as QQC2
@@ -15,6 +16,11 @@ QQC2.ToolBar {
     readonly property var t: studio.trabajos
     position: QQC2.ToolBar.Header
     Accessible.name: "Barra del estudio"
+    // en una ventana angosta el panel de la cola no cabe al lado: el botón lleva a la cola y vuelve
+    property bool angosta: false
+    readonly property int pendientes: t.contadores.en_curso + t.contadores.en_cola
+    signal aceptada()
+    signal bajar()
 
     function enfocarBusqueda() { busqueda.forceActiveFocus(); busqueda.selectAll() }
 
@@ -38,6 +44,8 @@ QQC2.ToolBar {
                 text: barra.e.busqueda
                 onTextChanged: barra.e.fijarBusqueda(text)
                 Keys.onEscapePressed: { text = ""; focus = false }
+                Keys.onDownPressed: barra.bajar()
+                onAccepted: barra.aceptada()
                 Accessible.name: "Buscar una herramienta"
             }
             Item { Layout.fillWidth: true }
@@ -57,14 +65,19 @@ QQC2.ToolBar {
                 QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
             }
             QQC2.ToolSeparator {}
-            // la cola: una opción teñida mientras se ve (no el bloque del acento de un botón marcado), con lo pendiente
+            // la cola: una opción teñida mientras su panel está a la vista (no el bloque del acento de un botón marcado),
+            // con lo pendiente. Pliega o muestra el panel; en una ventana angosta, lleva a la cola y vuelve
             OpcionColor {
                 icon.name: barra.t.enCurso ? "media-playback-start" : "view-task"
-                elegida: barra.e.vista === "cola"
-                text: "Cola" + (barra.t.contadores.en_curso + barra.t.contadores.en_cola > 0 ? " · " + (barra.t.contadores.en_curso + barra.t.contadores.en_cola) : "")
-                descripcion: barra.t.resumen
-                atajo: "Ctrl+3"
-                onClicked: barra.e.fijarVista(elegida ? "catalogo" : "cola")
+                elegida: barra.angosta ? barra.e.vista === "cola" : barra.e.colaAbierta
+                text: "Cola" + (barra.pendientes > 0 ? " · " + barra.pendientes : "")
+                descripcion: (barra.angosta ? "Ver la cola de trabajos" : elegida ? "Plegar el panel de la cola" : "Mostrar el panel de la cola") + " · " + barra.t.resumen
+                atajo: barra.angosta ? "Ctrl+3" : "F9"
+                Accessible.name: "Cola de trabajos" + (barra.pendientes > 0 ? ", " + barra.pendientes + " pendientes" : "")
+                onClicked: {
+                    if (barra.angosta) barra.e.fijarVista(barra.e.vista === "cola" ? "catalogo" : "cola")
+                    else barra.e.fijarColaAbierta(!barra.e.colaAbierta)
+                }
             }
         }
         // las áreas del catálogo: un selector segmentado con la cifra de cada una; si no caben, se desplazan de lado

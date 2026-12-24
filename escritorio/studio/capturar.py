@@ -3,7 +3,8 @@
 (`muestra.py`: un PDF, un PNG, unos subtítulos, un Markdown y una carpeta de juguete, nunca los del usuario) creados en
 una carpeta temporal fuera de la carpeta de inicio, con HOME, configuración, caché y datos temporales (ninguna ruta de
 la máquina en pantalla), el esquema de color que se pida, la vista (catálogo, herramienta o cola), el área, la búsqueda,
-la herramienta, las entradas y, si se pide, la paleta de órdenes.
+la herramienta, las entradas, las favoritas, el foco del teclado, la cola plegada, la salida al pie y, si se pide, la
+paleta de órdenes.
 
     /usr/bin/python3 escritorio/studio/capturar.py docs/figuras/raphi-studio-catalogo.png --esquema …/LliphiOscuro.colors --vista catalogo
     /usr/bin/python3 escritorio/studio/capturar.py docs/figuras/raphi-studio-herramienta.png --esquema …/LliphiOscuro.colors --vista herramienta --herramienta rotar --aplicar
@@ -44,6 +45,10 @@ def main() -> int:
     parser.add_argument("--paleta", default=None, help="abre la paleta de órdenes con este texto")
     parser.add_argument("--valores", default="", help='JSON con las opciones de la herramienta (p. ej. {"url": "https://…"}); un enlace se consulta antes de capturar')
     parser.add_argument("--ficha", action="store_true", help="abre la Ficha de la herramienta antes de capturar")
+    parser.add_argument("--favoritas", default="", help="herramientas marcadas como favoritas antes de capturar (ids separados por comas)")
+    parser.add_argument("--foco", action="store_true", help="en el catálogo, deja el foco del teclado en la primera tarjeta")
+    parser.add_argument("--plegar-cola", action="store_true", help="pliega el panel de la cola (F9)")
+    parser.add_argument("--salida-al-pie", action="store_true", help="abre la salida del motor al pie (F4)")
     parser.add_argument("--ancho", type=int, default=1440)
     parser.add_argument("--alto", type=int, default=900)
     args = parser.parse_args()
@@ -129,9 +134,21 @@ def main() -> int:
     def listo():
         if args.vista == "catalogo" and args.sin_entradas_en_catalogo:
             archivos.vaciar()
+        for ref in filter(None, args.favoritas.split(",")):
+            if not herramientas.esFavorita(ref):
+                herramientas.alternarFavorita(ref)
         espacio.fijarArea(args.area)
         espacio.fijarBusqueda(args.busqueda)
         espacio.fijarVista(args.vista)
+        if args.plegar_cola and args.vista != "cola":
+            espacio.fijarColaAbierta(False)
+        if args.salida_al_pie:
+            interfaz.pedir.emit("salida", {})
+        if args.foco and args.vista == "catalogo":
+            from gui_comun.qt import QMetaObject, QObject
+            catalogo = raiz.findChild(QObject, "paginaCatalogo")
+            raiz.requestActivate()
+            QTimer.singleShot(700, lambda: QMetaObject.invokeMethod(catalogo, "enfocarPrimera"))
         if args.vista == "cola" and trabajos.id:
             trabajos.irA(trabajos.id)
             if trabajos.salidas:

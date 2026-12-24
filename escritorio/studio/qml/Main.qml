@@ -2,10 +2,11 @@
 // docs/reingenieria.md) sobre GuiComun.VentanaBase (sin navegación lateral, tabla ni panel de detalles impuestos).
 // Arriba, la barra del estudio: volver, buscar herramientas, las áreas, Simular y Procesar, la cola con su contador.
 // Debajo, la zona para soltar archivos y carpetas con lo que ya entró (ZonaSoltar). En el centro, una de tres vistas:
-// la paleta de herramientas por familia (PDF, imágenes, audio y video, documentos…), la Herramienta (monitor y
-// opciones) y la Cola (trabajos con su resultado, sus salidas y repetir); a la derecha, salvo en la Cola, la cola con su
-// barra de avance (PanelCola). Abajo, la barra de estado. Soltar desde Dolphin en cualquier parte añade a las
-// entradas. Ninguna llamada al motor ni al disco aquí: todo lo hacen los controladores de Python (studio.*); los
+// la paleta de herramientas (favoritas, recientes y después por familia: PDF, imágenes, audio y video, documentos…), la
+// Herramienta (monitor y opciones) y el trabajo elegido en la cola (su resultado, sus salidas, su registro y repetir).
+// A la derecha, la cola —la única lista de trabajos— en un panel acoplado que se pliega (F9) y se ensancha por su
+// borde (PanelCola): se ve trabajar mientras se elige otra herramienta. Al pie, si se pide (F4), la salida del motor en
+// un panel que no tapa el taller, y la barra de estado. Soltar desde Dolphin en cualquier parte añade a las entradas. Ninguna llamada al motor ni al disco aquí: todo lo hacen los controladores de Python (studio.*); los
 // avisos sin decisión van a las notificaciones de KDE por los Mensajes de gui-comun.
 import QtQuick
 import QtQuick.Layouts
@@ -35,6 +36,14 @@ VentanaBase {
     width: 1360
     height: 860
 
+    // el panel de la cola cabe al lado desde 56 unidades de ancho (1024 px con la letra de siempre); más angosta, la
+    // cola ocupa el centro: primero la lista y, al elegir un trabajo, su detalle con «Cola» para volver
+    readonly property bool angosta: width < Kirigami.Units.gridUnit * 56
+    property bool listaEnAngosta: true
+    readonly property bool soloLaLista: angosta && vista === "cola" && listaEnAngosta
+    property bool salidaAbierta: false
+    onSalidaAbiertaChanged: registro.marcar("herr.salida", salidaAbierta)
+
     function accion(nombre) { return registro.accion(nombre) }
 
     Connections {
@@ -49,21 +58,33 @@ VentanaBase {
             case "dolphin": dialogoDolphin.open(); break
             case "vigilar": dialogoVigilar.open(); break
             case "faltan": dialogoFaltan.open(); break
-            case "salida": dialogoSalida.open(); break
+            case "salida": ventana.salidaAbierta = datos.alternar ? !ventana.salidaAbierta : true; break
             case "paleta": ventana.paleta.abrir(datos.texto || ""); break
             case "aviso": ventana.mensajes.mostrar(datos.texto, datos.tipo || "informacion"); break
             case "activar": ventana.show(); ventana.raise(); ventana.requestActivate(); break
             }
         }
     }
-    Connections { target: espacio; function onAviso(texto, tipo) { ventana.mensajes.mostrar(texto, tipo) } }
+    Connections {
+        target: espacio
+        function onAviso(texto, tipo) { ventana.mensajes.mostrar(texto, tipo) }
+        // ir a la cola (Ctrl+3) deja el foco en su lista: flechas e Intro
+        function onVistaCambiada() { if (ventana.vista === "cola") { ventana.listaEnAngosta = true; Qt.callLater(panelCola.enfocar) } }
+    }
+    // elegir un trabajo (en el panel, desde la paleta de órdenes) muestra su detalle
+    Connections { target: trabajos; function onSeleccionar(fila) { ventana.listaEnAngosta = false } }
     Connections { target: archivos; function onAviso(texto, tipo) { ventana.mensajes.mostrar(texto, tipo) } }
     Connections { target: herramientas; function onAviso(texto, tipo) { ventana.mensajes.mostrar(texto, tipo) } }
     Connections { target: trabajos; function onAviso(texto, tipo) { ventana.mensajes.mostrar(texto, tipo) } }
     Connections { target: ops; function onAviso(texto, tipo) { ventana.mensajes.mostrar(texto, tipo) } }
 
     // ------------------------------------------------------------------ la barra del estudio
-    header: BarraEstudio { id: barra }
+    header: BarraEstudio {
+        id: barra
+        angosta: ventana.angosta
+        onBajar: vistaCatalogo.enfocarPrimera()
+        onAceptada: { const ref = herramientas.primeraVisible(); if (ref) herramientas.irA(ref) }
+    }
 
     // ------------------------------------------------------------------ el taller: soltar arriba, las vistas, la cola a la derecha
     ColumnLayout {
@@ -79,26 +100,38 @@ VentanaBase {
                 else archivos.fijarFila(indice)
             }
         }
-        RowLayout {
+        QQC2.SplitView {
             Layout.fillWidth: true
             Layout.fillHeight: true
-            spacing: 0
+            orientation: Qt.Horizontal
             StackLayout {
-                Layout.fillWidth: true
-                Layout.fillHeight: true
+                QQC2.SplitView.fillWidth: !ventana.soloLaLista
+                QQC2.SplitView.minimumWidth: Kirigami.Units.gridUnit * 20
+                visible: !ventana.soloLaLista
                 currentIndex: espacio.indiceVista
                 PaginaCatalogo { id: vistaCatalogo }
                 EspacioHerramienta { id: vistaHerramienta }
-                PaginaCola { id: vistaCola }
+                PaginaTrabajo { id: vistaTrabajo; conVolver: ventana.angosta; onVolver: { ventana.listaEnAngosta = true; panelCola.enfocar() } }
             }
-            Kirigami.Separator { Layout.fillHeight: true; visible: panelCola.visible }
+            // la cola, una sola vez: acoplada a la derecha (se pliega con F9 y se ensancha por su borde); en una ventana
+            // angosta no cabe al lado y ocupa el centro al ir a la cola (Ctrl+3)
             PanelCola {
                 id: panelCola
-                Layout.fillHeight: true
-                Layout.preferredWidth: Kirigami.Units.gridUnit * 16
-                // en una ventana angosta la cola se ve en su vista (el botón «Cola»): el taller se queda con el ancho
-                visible: vista !== "cola" && ventana.width >= Kirigami.Units.gridUnit * 56
+                QQC2.SplitView.fillWidth: ventana.soloLaLista
+                QQC2.SplitView.preferredWidth: Kirigami.Units.gridUnit * 18
+                QQC2.SplitView.minimumWidth: Kirigami.Units.gridUnit * 14
+                visible: ventana.angosta ? ventana.soloLaLista : espacio.colaAbierta
             }
+        }
+        // la salida del motor, al pie y sin tapar el taller (F4): se lee mientras se cambia una opción
+        Kirigami.Separator { Layout.fillWidth: true; visible: salida.visible }
+        PanelInferior {
+            id: salida
+            Layout.fillWidth: true
+            Layout.preferredHeight: altoPreferido
+            visible: ventana.salidaAbierta
+            consola: studio.consola
+            onCerrar: ventana.salidaAbierta = false
         }
     }
 
@@ -107,6 +140,8 @@ VentanaBase {
         id: soltar
         anchors.fill: parent
         z: 100
+        Accessible.name: "Soltar archivos y carpetas en la ventana"
+        Accessible.description: "Con el teclado: Añadir archivos (Ctrl+O) o Añadir una carpeta (Ctrl+Mayús+O)"
         keys: ["text/uri-list"]
         onDropped: drop => {
             if (!drop.hasUrls) return
@@ -159,15 +194,6 @@ VentanaBase {
         subtitle: herramientas.faltantes.length === 0 ? "Están todos los programas y módulos: cada herramienta puede correr."
                   : herramientas.faltantes.map(f => f.programa + " — lo usan: " + f.usan.join(", ")).join("\n") + "\n\nLos programas del sistema los instala backends/docflow/install.sh; los módulos de Python, install.sh (el .venv)."
         standardButtons: Kirigami.Dialog.Close
-    }
-    Kirigami.Dialog {
-        id: dialogoSalida
-        title: "Salida del motor"
-        standardButtons: Kirigami.Dialog.Close
-        preferredWidth: Math.min(ventana.width * 0.85, Kirigami.Units.gridUnit * 60)
-        preferredHeight: Math.min(ventana.height * 0.7, Kirigami.Units.gridUnit * 30)
-        padding: 0
-        PanelInferior { consola: studio.consola; implicitHeight: dialogoSalida.preferredHeight - Kirigami.Units.gridUnit * 4 }
     }
     DialogoVigilar { id: dialogoVigilar }
     dialogoAjustes: DialogoAjustesStudio {}

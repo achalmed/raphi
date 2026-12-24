@@ -38,6 +38,7 @@ class Espacio(QObject):
         self._grupo = str(self._s.value("ventana/grupo", "todos") or "todos")
         if self._grupo not in dict(svc_trabajos.GRUPOS):
             self._grupo = "todos"
+        self._cola_abierta = str(self._s.value("ventana/cola_abierta", "true")).lower() != "false"
         self._busqueda = ""
         self._solo_aceptan = False
         self._resumen = self._contexto = ""
@@ -57,9 +58,23 @@ class Espacio(QObject):
 
     @Slot(str)
     def fijarVista(self, nombre: str) -> None:
+        if nombre == "cola":
+            self.fijarColaAbierta(True)                  # el trabajo se elige en el panel: ir a la cola lo despliega
         if nombre in NOMBRES_VISTAS and nombre != self._vista:
             self._vista = nombre
             self._s.setValue("ventana/vista3", nombre)
+            self.vistaCambiada.emit()
+
+    @Property(bool, notify=vistaCambiada)
+    def colaAbierta(self) -> bool:
+        """El panel de la cola, a la derecha del taller: abierto o plegado (F9). Es el único sitio con la lista de trabajos."""
+        return self._cola_abierta
+
+    @Slot(bool)
+    def fijarColaAbierta(self, v: bool) -> None:
+        if bool(v) != self._cola_abierta:
+            self._cola_abierta = bool(v)
+            self._s.setValue("ventana/cola_abierta", "true" if v else "false")
             self.vistaCambiada.emit()
 
     # ------------------------------------------------------------- los filtros del catálogo

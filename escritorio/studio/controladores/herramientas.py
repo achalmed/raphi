@@ -17,6 +17,7 @@ from escritorio.studio import familias
 from escritorio.studio.servicios import fichas as svc
 from escritorio.studio.servicios import rutas
 
+MAX_RECIENTES = 6        # una fila de la portada: lo último que se usó, no un historial
 ROLES = ("ref", "titulo", "descripcion", "icono", "area", "areaTexto", "areas", "formatos", "acepta", "entradas", "opciones",
          "disponible", "estado", "nivel", "receta", "larga", "buscable", "familia")
 
@@ -38,6 +39,7 @@ class Herramientas(QObject):
     enlaceCambiado = Signal()           # lo que se sabe del enlace (vista «enlace»)
     _enlaceLlego = Signal(int, "QVariantMap")
     seleccionar = Signal(int)
+    enfocadaCambiada = Signal()         # la tarjeta con el foco del teclado en el catálogo
     aviso = Signal(str, str)
 
     def __init__(self, espacio, archivos, consola, tareas, cache: Path | None = None, parent=None):
@@ -56,6 +58,9 @@ class Herramientas(QObject):
         self._en_carpeta = False
         self._motivo = ""
         self._visibles: tuple = ()
+        self._favoritas: list[str] = self._leer_lista("catalogo/favoritas")
+        self._recientes: list[str] = self._leer_lista("catalogo/recientes")[:MAX_RECIENTES]
+        self._enfocada = ""
         self._enlace: dict = {}
         self._enlace_estado = ""
         self._enlace_pedido = 0
@@ -193,15 +198,119 @@ class Herramientas(QObject):
     @Property("QVariantList", notify=cambiado)
     def paleta(self) -> list:
         """La paleta del taller: las herramientas visibles (área, búsqueda, «solo las que aceptan») agrupadas por familia,
-        en el orden de `familias.ORDEN_PALETA`; cada una dice si sirve para las entradas de ahora."""
+        en el orden de `familias.ORDEN_PALETA`; cada una dice si sirve para las entradas de ahora, si es favorita y el
+        color de su familia. En la portada (todas las áreas, sin búsqueda) van antes «Favoritas» y «Recientes»: lo de
+        todos los días, a la vista, antes de las 92. `inicio` es el índice de la primera tarjeta de cada grupo en el
+        recorrido con las flechas."""
         sirven = set(self.queAceptan()) if self.archivos.rutas else set()
+        favoritas = set(self._favoritas)
         grupos: dict[str, list] = {}
+        vistas: dict[str, dict] = {}
         for i, f in enumerate(self._tabla.todas()):
             if self._acepta(i):
-                grupos.setdefault(f.get("familia") or "archivos", []).append(dict(f, sirve=f.get("ref") in sirven))
+                familia = f.get("familia") or "archivos"
+                pieza = dict(f, sirve=f.get("ref") in sirven, favorita=f.get("ref") in favoritas, rol=familias.ROLES.get(familia, "gris"))
+                grupos.setdefault(familia, []).append(pieza)
+                vistas[pieza["ref"]] = pieza
         orden = list(familias.ORDEN_PALETA) + sorted(set(grupos) - set(familias.ORDEN_PALETA))
-        return [{"familia": fam, "texto": familias.nombre_de(fam), "icono": familias.icono_familia(fam), "rol": familias.ROLES.get(fam, "gris"),
-                 "descripcion": familias.DESCRIPCIONES.get(fam, ""), "herramientas": grupos[fam]} for fam in orden if fam in grupos]
+        salida = []
+        if not self.espacio.area and not self.espacio.busqueda:
+            for clave, texto, icono, descripcion, refs in (
+                    ("favoritas", "Favoritas", "rating", "Las que marcaste (Ctrl+D sobre una herramienta)", self._favoritas),
+                    ("recientes", "Recientes", "document-open-recent", "Lo último que usaste", self._recientes)):
+                propias = [vistas[r] for r in refs if r in vistas]
+                if propias:
+                    salida.append({"familia": clave, "texto": texto, "icono": icono, "rol": "gris", "descripcion": descripcion,
+                                   "portada": True, "herramientas": propias})
+        salida += [{"familia": fam, "texto": familias.nombre_de(fam), "icono": familias.icono_familia(fam), "rol": familias.ROLES.get(fam, "gris"),
+                    "descripcion": familias.DESCRIPCIONES.get(fam, ""), "portada": False, "herramientas": grupos[fam]} for fam in orden if fam in grupos]
+        inicio = 0
+        for grupo in salida:
+            grupo["inicio"] = inicio
+            inicio += len(grupo["herramientas"])
+        return salida
+
+    # ------------------------------------------------------------------ favoritas y recientes (la portada del catálogo)
+    def _leer_lista(self, clave: str) -> list[str]:
+        try:
+            lista = json.loads(str(self._s.value(clave, "") or "[]"))
+        except (ValueError, TypeError):
+            return []
+        return [str(x) for x in lista] if isinstance(lista, list) else []
+
+    def _guardar_lista(self, clave: str, lista: list[str]) -> None:
+        self._s.setValue(clave, json.dumps(lista, ensure_ascii=False))
+
+    @Property("QVariantList", notify=cambiado)
+    def favoritas(self) -> list:
+        """Las herramientas marcadas como favoritas, en el orden en que se marcaron (las que el motor ya no tiene, fuera)."""
+        return [r for r in self._favoritas if r in self._fichas]
+
+    @Property("QVariantList", notify=cambiado)
+    def recientes(self) -> list:
+        """Las últimas herramientas que se usaron (simuladas o procesadas), la más reciente primero."""
+        return [r for r in self._recientes if r in self._fichas]
+
+    @Slot(str, result=bool)
+    def esFavorita(self, ref: str) -> bool:
+        return ref in self._favoritas
+
+    @Slot(str)
+    def alternarFavorita(self, ref: str) -> None:
+        if ref not in self._fichas:
+            return
+        if ref in self._favoritas:
+            self._favoritas.remove(ref)
+        else:
+            self._favoritas.append(ref)
+        self._guardar_lista("catalogo/favoritas", self._favoritas)
+        self.cambiado.emit()
+        self.actualCambiado.emit()
+
+    @Slot(str)
+    def registrarUso(self, ref: str) -> None:
+        """Una herramienta que se acaba de usar pasa al frente de «Recientes»."""
+        if ref not in self._fichas or (self._recientes and self._recientes[0] == ref):
+            return
+        self._recientes = ([ref] + [r for r in self._recientes if r != ref])[:MAX_RECIENTES]
+        self._guardar_lista("catalogo/recientes", self._recientes)
+        self.cambiado.emit()
+
+    @Slot()
+    def olvidarRecientes(self) -> None:
+        if self._recientes:
+            self._recientes = []
+            self._guardar_lista("catalogo/recientes", [])
+            self.cambiado.emit()
+
+    @Property(str, notify=cambiado)
+    def enfocada(self) -> str:
+        """La herramienta con el foco del teclado en el catálogo (sobre ella actúa «Favorita», Ctrl+D)."""
+        return self._enfocada if self._enfocada in self._fichas else ""
+
+    @Slot(str)
+    def fijarEnfocada(self, ref: str) -> None:
+        if ref != self._enfocada:
+            self._enfocada = ref
+            self.enfocadaCambiada.emit()
+
+    def objetivo_favorita(self) -> str:
+        """Sobre qué actúa «Favorita»: la herramienta abierta o, en el catálogo, la que tiene el foco."""
+        if self.espacio.vista == "herramienta" and self._actual:
+            return self._actual
+        return self.enfocada if self.espacio.vista == "catalogo" else ""
+
+    @Property(bool, notify=actualCambiado)
+    def actualFavorita(self) -> bool:
+        return bool(self._actual) and self._actual in self._favoritas
+
+    @Slot(result=str)
+    def primeraVisible(self) -> str:
+        """La primera herramienta de la paleta tal como está filtrada (Intro en la búsqueda la abre)."""
+        for grupo in self.paleta:
+            if grupo["herramientas"]:
+                return grupo["herramientas"][0]["ref"]
+        return ""
 
     @Property(int, notify=cambiado)
     def visibles(self) -> int:

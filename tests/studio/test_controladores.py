@@ -265,3 +265,89 @@ def test_vista_previa_de_cada_tipo(piezas, app):
         assert v.tipo == "" and v.ruta == ""
     finally:
         v.apagar()
+
+
+# ---------------------------------------------------------------------- modernización del 2026-12-24
+@requiere_binding
+def test_favoritas_y_recientes_en_la_portada(piezas):
+    """La portada del catálogo: «Favoritas» y «Recientes» antes de las familias, solo sin área ni búsqueda; se recuerdan
+    entre sesiones; cada tarjeta dice si es favorita y lleva el color de su familia; `inicio` numera el recorrido."""
+    from escritorio.studio.controladores.herramientas import MAX_RECIENTES, Herramientas
+    h, e, t = piezas["herramientas"], piezas["espacio"], piezas["trabajos"]
+    refs = h.refs
+    una, otra = refs[0], refs[-1]
+    assert h.favoritas == [] and h.recientes == [] and not any(g["portada"] for g in h.paleta)
+    cambios = []
+    h.cambiado.connect(lambda: cambios.append(1))
+    h.alternarFavorita(una)
+    assert cambios and h.esFavorita(una) and h.favoritas == [una]
+    grupos = h.paleta
+    assert grupos[0]["familia"] == "favoritas" and grupos[0]["portada"] and [x["ref"] for x in grupos[0]["herramientas"]] == [una]
+    assert grupos[0]["herramientas"][0]["favorita"] and grupos[0]["herramientas"][0]["rol"]
+    # la favorita sigue además en su familia, marcada; el recorrido con las flechas numera todas las tarjetas
+    assert sum(1 for g in grupos for x in g["herramientas"] if x["ref"] == una and x["favorita"]) == 2
+    assert [g["inicio"] for g in grupos] == [sum(len(x["herramientas"]) for x in grupos[:i]) for i in range(len(grupos))]
+    assert h.primeraVisible() == una
+    # usar una herramienta (un trabajo encolado) la pone al frente de «Recientes», sin repetirla y con tope
+    h.registrarUso(otra)
+    h.registrarUso(una)
+    h.registrarUso(otra)
+    assert h.recientes == [otra, una]
+    assert [g["familia"] for g in h.paleta][:2] == ["favoritas", "recientes"]
+    for r in refs[:MAX_RECIENTES + 2]:
+        h.registrarUso(r)
+    assert len(h.recientes) == min(MAX_RECIENTES, len(set(refs[:MAX_RECIENTES + 2])))
+    h.registrarUso("no-existe")
+    assert "no-existe" not in h.recientes
+    # con un área o una búsqueda, la portada no estorba: solo lo que se filtró
+    e.fijarBusqueda(h.ficha(una)["titulo"])
+    assert not any(g["portada"] for g in h.paleta)
+    e.fijarBusqueda("")
+    # se recuerdan: otro controlador sobre los mismos ajustes las trae
+    otro = Herramientas(e, piezas["archivos"], piezas["consola"], piezas["tareas"], cache=piezas["cache"])
+    assert otro.favoritas == [una] and otro.recientes == h.recientes
+    # «Favorita» actúa sobre la herramienta abierta o, en el catálogo, sobre la tarjeta con el foco
+    e.fijarVista("catalogo")
+    assert h.objetivo_favorita() == ""
+    h.fijarEnfocada(otra)
+    assert h.objetivo_favorita() == otra
+    h.irA(una)
+    assert h.objetivo_favorita() == una and h.actualFavorita
+    h.alternarFavorita(una)
+    assert h.favoritas == [] and not h.actualFavorita
+    h.olvidarRecientes()
+    assert h.recientes == [] and not any(g["portada"] for g in h.paleta)
+    assert t.total == 0
+
+
+@requiere_binding
+def test_la_cola_una_seccion_de_cada_cosa(piezas):
+    """Las secciones de la cola salían repetidas («Hechos», «Con error», «Hechos») porque los terminados se ordenaban solo
+    por fecha: ahora en curso, en cola, con error y hechos, cada una una vez y, dentro, lo más reciente primero."""
+    from escritorio.studio.servicios import trabajos as svc
+    t = piezas["trabajos"]
+    for n, estado in enumerate(("hecho", "fallido", "hecho", "parcial", "cancelado", "en_cola")):
+        trabajo = svc.nuevo("x", f"Trabajo {n}", [], {}, "", False)
+        trabajo.estado, trabajo.creado, trabajo.fin = estado, 1000.0 + n, (0.0 if estado == "en_cola" else 2000.0 + n)
+        t._lista.trabajos.append(trabajo)
+    t._pintar()
+    filas = t.modeloCompleto.todas()
+    secciones = [f["seccion"] for f in filas]
+    assert secciones == ["En cola", "Con error", "Con error", "Hechos", "Hechos", "Hechos"]
+    assert [s for i, s in enumerate(secciones) if i == 0 or secciones[i - 1] != s] == ["En cola", "Con error", "Hechos"]
+    assert [f["titulo"] for f in filas] == ["Trabajo 5", "Trabajo 3", "Trabajo 1", "Trabajo 4", "Trabajo 2", "Trabajo 0"]
+    t._lista.trabajos.clear()
+    t._pintar()
+
+
+@requiere_binding
+def test_el_panel_de_la_cola_se_pliega_y_se_recuerda(piezas):
+    """El panel de la cola (F9): abierto de entrada, se pliega, se recuerda entre sesiones e ir a la cola lo despliega."""
+    from escritorio.studio.controladores.espacio import Espacio
+    e = piezas["espacio"]
+    assert e.colaAbierta
+    e.fijarColaAbierta(False)
+    assert not e.colaAbierta and not Espacio(piezas["consola"], piezas["ajustes"]).colaAbierta
+    e.fijarVista("cola")
+    assert e.colaAbierta and e.vista == "cola"
+    e.fijarVista("catalogo")

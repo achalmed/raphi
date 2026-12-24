@@ -88,7 +88,7 @@ def test_abre_y_cierra_su_ventana(tmp_path, muestra):
     for n in ("archivo.anadir", "archivo.anadir_carpeta", "archivo.quitar", "archivo.vaciar", "archivo.abrir", "archivo.mostrar", "archivo.terminal", "archivo.copiar",
               "editar.buscar", "ver.catalogo", "ver.herramienta", "ver.cola", "ver.atras", "ver.area", "ver.area.transcripcion", "ver.aceptan", "ver.releer",
               "op.doctor", "op.lista", "op.formatos", "op.simular", "op.aplicar", "op.cancelar", "herramienta.restablecer",
-              "trabajos.repetir", "trabajos.quitar", "trabajos.limpiar", "trabajos.herramienta", "herr.dolphin", "herr.vigilar", "herr.faltan", "herr.salida",
+              "trabajos.repetir", "trabajos.quitar", "trabajos.limpiar", "trabajos.herramienta", "herr.dolphin", "herr.vigilar", "herr.faltan", "herr.salida", "ver.panel_cola", "ver.olvidar_recientes", "herramienta.favorita",
               "herr.web", "herr.lanzador", "herr.venv", "ayuda.manual", "ayuda.referencia", "ventana.paleta", "app.ajustes", "app.acerca", "app.salir"):
         assert n in datos["acciones"], n
     assert datos["menus"] == ["&Archivo", "&Editar", "&Ver", "&Herramienta", "&Cola", "H&erramientas", "A&justes", "Ay&uda"]
@@ -138,12 +138,13 @@ def test_sin_colores_propios_en_qml():
 
 def test_la_forma_del_taller():
     """La forma aprobada el 2026-11-18: arriba la zona para soltar, al centro la paleta por familia, a la derecha la cola
-    con su barra de avance; las entradas viven en la zona (no en la barra ni en una columna de la herramienta)."""
+    con su barra de avance; las entradas viven en la zona (no en la barra ni en una columna de la herramienta). Desde el
+    2026-12-24 la cola es un panel acoplado y plegable, y la única lista de trabajos (con el filtro por grupo)."""
     main = (QML / "Main.qml").read_text(encoding="utf-8")
     assert main.index("ZonaSoltar {") < main.index("StackLayout {") < main.index("PanelCola {")
     assert "arrastrando: soltar.containsDrag" in main
     cola = (QML / "componentes" / "PanelCola.qml").read_text(encoding="utf-8")
-    assert "QQC2.ProgressBar" in cola and "modeloCompleto" in cola and "indeterminate" in cola
+    assert "QQC2.ProgressBar" in cola and "t.modelo" in cola and "indeterminate" in cola and "fijarGrupo" in cola
     assert "h.paleta" in (QML / "componentes" / "PaginaCatalogo.qml").read_text(encoding="utf-8")
     assert "archivos.total" not in (QML / "componentes" / "BarraEstudio.qml").read_text(encoding="utf-8")
     assert "// entradas" not in (QML / "componentes" / "EspacioHerramienta.qml").read_text(encoding="utf-8")
@@ -198,3 +199,33 @@ def test_ninguna_pantalla_a_mano():
         texto = "\n".join(l.split("//")[0] for l in qml.read_text(encoding="utf-8").splitlines())
         nombradas = {i for i in ids if re.search(rf'"{re.escape(i)}"', texto)}
         assert not nombradas, f"{qml.name} nombra {sorted(nombradas)}"
+
+
+# ---------------------------------------------------------------------- modernización del 2026-12-24
+def test_install_instala_un_gui_comun_que_sirve():
+    """`install.sh` instalaba gui-comun v3.0.0 cuando no está el repo de al lado, y el QML pide 4.4 (FondoSeleccion): la
+    etiqueta que instala no puede ser anterior a la mínima que declara el studio."""
+    from escritorio.studio import GUI_COMUN_MINIMA, _numeros
+    etiquetas = re.findall(r"gui-comun\.git@v([0-9.]+)", (REPO / "install.sh").read_text(encoding="utf-8"))
+    assert etiquetas, "install.sh ya no fija la etiqueta de gui-comun"
+    for etiqueta in etiquetas:
+        assert _numeros(etiqueta) >= GUI_COMUN_MINIMA, f"install.sh instala gui-comun {etiqueta}, anterior a {GUI_COMUN_MINIMA}"
+    # lo que el QML usa de la base y desde qué versión existe: si se adopta algo más nuevo, sube la mínima
+    desde = {"SelectorSegmentado": (4, 2), "BotonPrincipal": (4, 2), "BotonCierre": (4, 2), "OpcionColor": (4, 2), "FondoSeleccion": (4, 4),
+             "Indicador": (4, 6), "TiraIndicadores": (4, 6), "TrazoTendencia": (4, 6), "BarraMedida": (4, 6), "AnilloProgreso": (4, 6)}
+    texto = "\n".join(l.split("//")[0] for q in QML.rglob("*.qml") for l in q.read_text(encoding="utf-8").splitlines())
+    usados = {n: v for n, v in desde.items() if re.search(rf"\b{n}\s*\{{", texto)}
+    assert "FondoSeleccion" in usados
+    assert max(usados.values()) <= GUI_COMUN_MINIMA, f"el QML usa {usados}: sube GUI_COMUN_MINIMA y la etiqueta de install.sh"
+    assert "GuiComun.Diseno" not in texto or GUI_COMUN_MINIMA >= (4, 6)
+
+
+def test_un_gui_comun_viejo_se_dice_y_no_se_carga(monkeypatch):
+    """Con un gui-comun anterior a la mínima la ventana no intenta cargar el QML: dice qué versión hay y cuál hace falta."""
+    import gui_comun
+    from escritorio import studio
+    assert studio.motivo_gui_comun() == ""
+    monkeypatch.setattr(gui_comun, "__version__", "3.0.0")
+    motivo = studio.motivo_gui_comun()
+    assert "3.0.0" in motivo and "4.4" in motivo and "raphi --web" in motivo
+    assert studio._numeros("v4.5.1") == (4, 5, 1) and studio._numeros("4.6.0.dev1") == (4, 6, 0)

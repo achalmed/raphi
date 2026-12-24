@@ -17,10 +17,10 @@ import subprocess
 import sys
 from pathlib import Path
 
-from escritorio.studio import APP_NAME, ORG_NAME, hay_gui_comun
+from escritorio.studio import APP_NAME, ORG_NAME, motivo_gui_comun
 
-if not hay_gui_comun():
-    raise ImportError("falta gui_comun: pip install gui-comun, o GUI_COMUN_DIR con la carpeta del repo gui-comun")
+if motivo_gui_comun():
+    raise ImportError(motivo_gui_comun())
 
 from gui_comun.acciones import Acciones, StandardKey  # noqa: E402
 from gui_comun.consola import Consola  # noqa: E402
@@ -120,6 +120,14 @@ def construir(app: Aplicacion, cache: Path | None = None, releer: bool = True) -
     acciones.registrar("ver.aceptan", "Solo las que &aceptan las entradas", "view-filter", "Ctrl+Shift+A", "Ver", marcable=True,
                        al_disparar=lambda *_: espacio.fijarSoloAceptan(acciones.accion("ver.aceptan").marcada),
                        descripcion="El catálogo se queda con las herramientas que sirven para los archivos de entrada")
+    acciones.registrar("ver.panel_cola", "&Panel de la cola", "view-right-new", "F9", "Ver", marcable=True,
+                       al_disparar=lambda *_: espacio.fijarColaAbierta(not espacio.colaAbierta),
+                       descripcion="Muestra o pliega la cola de trabajos, a la derecha del taller")
+    acciones.registrar("herr.salida", "&Salida del motor", "utilities-terminal", "F4", "Herramientas", marcable=True,
+                       al_disparar=lambda *_: interfaz.pedir.emit("salida", {"alternar": True}),
+                       descripcion="La salida íntegra del motor y el registro de la ventana, en un panel al pie que no tapa el taller")
+    acciones.registrar("ver.olvidar_recientes", "&Olvidar las recientes", "edit-clear-history", None, "Ver", habilitada=False,
+                       al_disparar=lambda *_: herramientas.olvidarRecientes(), descripcion="Vacía «Recientes» del catálogo; las favoritas no se tocan")
     acciones.registrar("ver.releer", "&Releer las fichas", "view-refresh", "F6", "Ver", al_disparar=lambda *_: herramientas.releer(), operacion="lectura",
                        descripcion="Vuelve a pedir al motor sus operaciones, recetas y lo que falta en esta máquina")
     # --- Herramienta
@@ -130,6 +138,9 @@ def construir(app: Aplicacion, cache: Path | None = None, releer: bool = True) -
                        descripcion="Muestra la herramienta, las entradas, las opciones y la salida; si confirmas, el trabajo va a la cola de verdad")
     acciones.registrar("op.cancelar", "&Detener el trabajo", "process-stop", "Escape", "Herramienta", habilitada=False, al_disparar=operaciones.cancelar,
                        descripcion="Detiene el trabajo en curso (también el programa que esté corriendo)")
+    acciones.registrar("herramienta.favorita", "&Favorita", "rating", "Ctrl+D", "Herramienta", marcable=True, habilitada=False,
+                       al_disparar=lambda *_: herramientas.alternarFavorita(herramientas.objetivo_favorita()),
+                       descripcion="Marca o desmarca la herramienta abierta (o la que tiene el foco en el catálogo): las favoritas van primero")
     acciones.registrar("herramienta.restablecer", "&Restablecer las opciones", "edit-undo", "Ctrl+Shift+R", "Herramienta", habilitada=False,
                        al_disparar=lambda *_: herramientas.restablecerOpciones(), descripcion="Vuelve a las opciones por omisión de la herramienta")
     # --- Cola
@@ -151,8 +162,6 @@ def construir(app: Aplicacion, cache: Path | None = None, releer: bool = True) -
     acciones.registrar("herr.vigilar", "Carpetas &vigiladas…", "folder-sync", None, "Herramientas", al_disparar=pedir("vigilar"),
                        descripcion="Una carpeta cuyo contenido nuevo pasa por una receta")
     acciones.registrar("herr.faltan", "Lo que &falta en esta máquina…", "dialog-warning", None, "Herramientas", al_disparar=pedir("faltan"))
-    acciones.registrar("herr.salida", "&Salida del motor", "utilities-terminal", "F4", "Herramientas", al_disparar=pedir("salida"),
-                       descripcion="La salida íntegra del motor y el registro de la ventana")
     acciones.registrar("herr.web", "Abrir la versión &web", "internet-web-browser", None, "Herramientas", al_disparar=lambda *_: abrir_web(),
                        descripcion="La ventana que muestra la web de Raphi (raphi --web)")
     acciones.registrar("herr.lanzador", "Instalar el acceso &directo", "application-x-executable", None, "Herramientas", al_disparar=lambda *_: instalar_lanzador(),
@@ -170,9 +179,9 @@ def construir(app: Aplicacion, cache: Path | None = None, releer: bool = True) -
                       "archivo.copiar", "|", "app.salir"]),
         ("&Editar", ["editar.buscar"]),
         ("&Ver", ["ver.catalogo", "ver.herramienta", "ver.cola", "ver.atras", "|", ("&Área", ["ver.area"] + [f"ver.area.{a[0]}" for a in familias.AREAS]),
-                  "ver.aceptan", "|", "ver.releer", "|", "ventana.pantalla_completa"]),
-        ("&Herramienta", ["op.simular", "op.aplicar", "op.cancelar", "|", "herramienta.restablecer"]),
-        ("&Cola", ["ver.cola", "|", "trabajos.repetir", "trabajos.herramienta", "trabajos.quitar", "trabajos.limpiar"]),
+                  "ver.aceptan", "ver.olvidar_recientes", "|", "ver.panel_cola", "|", "ver.releer", "|", "ventana.pantalla_completa"]),
+        ("&Herramienta", ["op.simular", "op.aplicar", "op.cancelar", "|", "herramienta.favorita", "herramienta.restablecer"]),
+        ("&Cola", ["ver.cola", "ver.panel_cola", "|", "trabajos.repetir", "trabajos.herramienta", "trabajos.quitar", "trabajos.limpiar"]),
         ("H&erramientas", [f"op.{o.id}" for o in ops.OPERACIONES if o.id != "herramienta"] + ["herr.salida", "|", "herr.faltan", "herr.dolphin", "herr.vigilar",
                            "|", "herr.web", "herr.lanzador", "herr.venv", "|", "ventana.paleta"]),
         ("A&justes", ["app.ajustes"]),
@@ -215,6 +224,7 @@ def construir(app: Aplicacion, cache: Path | None = None, releer: bool = True) -
     def vista_cambiada():
         for n, *_r in espacio_mod.VISTAS:
             acciones.marcar(f"ver.{n}", espacio.vista == n)
+        acciones.marcar("ver.panel_cola", espacio.colaAbierta)
         disponibilidad()
 
     def filtro_cambiado():
@@ -233,6 +243,10 @@ def construir(app: Aplicacion, cache: Path | None = None, releer: bool = True) -
         acciones.habilitar("archivo.vaciar", archivos.total > 0)
         acciones.habilitar("ver.herramienta", herramientas.hayActual)
         acciones.habilitar("herramienta.restablecer", herramientas.hayActual and bool(herramientas.valores))
+        favorita = herramientas.objetivo_favorita()
+        acciones.habilitar("herramienta.favorita", bool(favorita))
+        acciones.marcar("herramienta.favorita", herramientas.esFavorita(favorita))
+        acciones.habilitar("ver.olvidar_recientes", bool(herramientas.recientes))
         acciones.habilitar("op.simular", operaciones.puedeSimular and operaciones.actual == "herramienta")
         acciones.accion("op.aplicar").visible = operaciones.escribe or operaciones.actual == "herramienta"
         acciones.habilitar("op.aplicar", operaciones.puedeAplicar)
@@ -263,6 +277,7 @@ def construir(app: Aplicacion, cache: Path | None = None, releer: bool = True) -
     herramientas.cambiado.connect(lambda: (disponibilidad(), barra_estado()))
     herramientas.actualCambiado.connect(lambda: (disponibilidad(), barra_estado()))
     herramientas.opcionesCambiadas.connect(disponibilidad)
+    herramientas.enfocadaCambiada.connect(disponibilidad)
     trabajos.cambiado.connect(lambda: (disponibilidad(), barra_estado()))
     trabajos.actualCambiado.connect(disponibilidad)
     operaciones.cambiado.connect(lambda: (disponibilidad(), barra_estado()))

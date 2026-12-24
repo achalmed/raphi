@@ -35,7 +35,7 @@ QQC2.Control {
             anchors.rightMargin: Kirigami.Units.largeSpacing
             anchors.topMargin: Kirigami.Units.smallSpacing
             anchors.bottomMargin: Kirigami.Units.smallSpacing
-            radius: Kirigami.Units.cornerRadius * 2
+            radius: Kirigami.Units.cornerRadius
             color: zona.arrastrando ? Kirigami.ColorUtils.tintWithAlpha(Kirigami.Theme.backgroundColor, Kirigami.Theme.highlightColor, 0.16)
                  : Kirigami.ColorUtils.linearInterpolation(Kirigami.Theme.backgroundColor, Kirigami.Theme.textColor, zona.oscuro ? 0.05 : 0.035)
             Behavior on color { ColorAnimation { duration: Kirigami.Units.shortDuration } }
@@ -136,7 +136,7 @@ QQC2.Control {
                 leftInset: 0; rightInset: 0; topInset: 0; bottomInset: 0
                 topPadding: Kirigami.Units.smallSpacing * 2; bottomPadding: Kirigami.Units.smallSpacing * 2
                 background: Rectangle {
-                    radius: Kirigami.Units.cornerRadius * 2
+                    radius: Kirigami.Units.cornerRadius
                     color: entrada.elegida ? Kirigami.ColorUtils.tintWithAlpha(Kirigami.Theme.backgroundColor, Kirigami.Theme.highlightColor, entrada.hovered ? 0.30 : 0.22)
                          : entrada.hovered ? Kirigami.ColorUtils.linearInterpolation(Kirigami.Theme.backgroundColor, Kirigami.Theme.textColor, 0.08)
                          : Kirigami.Theme.backgroundColor

@@ -20,7 +20,9 @@ from escritorio.studio.servicios import trabajos as svc
 ROLES = ("id", "titulo", "archivos", "estado", "clave", "progreso", "porcentaje", "inicio", "duracion", "salidas", "nivel", "icono", "grupo",
          "seccion", "ref", "simulado", "mensaje", "primeraSalida")
 SECCIONES = {"en_curso": "En curso", "en_cola": "En cola", "hechos": "Hechos", "con_error": "Con error"}
-ORDEN_SECCION = {"en_curso": 0, "en_cola": 1, "hechos": 2, "con_error": 2}
+# el orden de las secciones: lo vivo, lo que pide atención (con error) y, al final, lo hecho. Cada sección sale una
+# sola vez: ordenar los terminados solo por fecha las repetía («Hechos», «Con error», «Hechos»)
+ORDEN_SECCION = {"en_curso": 0, "en_cola": 1, "con_error": 2, "hechos": 3}
 COLUMNAS_SALIDAS = [("Salida", "nombre"), ("Tipo", "tipo"), ("Tamaño", "tamano"), ("Carpeta", "carpeta")]
 
 
@@ -63,7 +65,7 @@ class Trabajos(QObject):
         self._pintar()
 
     modelo = Property(QObject, lambda self: self._modelo, constant=True)
-    # la cola entera, sin el filtro de grupo de la vista Cola: el panel de la derecha del taller
+    # la cola entera, sin el filtro de grupo (el panel de la cola muestra `modelo`, el filtrado)
     modeloCompleto = Property(QObject, lambda self: self._tabla, constant=True)
     salidasModelo = Property(QObject, lambda self: self._salidas, constant=True)
 
@@ -83,10 +85,11 @@ class Trabajos(QObject):
                 "ref": t.ref, "simulado": t.simular, "mensaje": t.mensaje, "primeraSalida": t.salidas[0] if t.salidas else ""}
 
     def _ordenados(self) -> list:
-        """En curso, en cola (por llegada) y después los terminados, el más reciente primero."""
+        """En curso, en cola (por llegada), con error y hechos; dentro de los terminados, el más reciente primero."""
         vivos = [t for t in self._lista.trabajos if t.grupo in ("en_curso", "en_cola")]
         vivos.sort(key=lambda t: (ORDEN_SECCION[t.grupo], t.creado))
-        terminados = sorted((t for t in self._lista.trabajos if t.grupo not in ("en_curso", "en_cola")), key=lambda t: -(t.fin or t.creado))
+        terminados = sorted((t for t in self._lista.trabajos if t.grupo not in ("en_curso", "en_cola")),
+                            key=lambda t: (ORDEN_SECCION.get(t.grupo, 3), -(t.fin or t.creado)))
         return vivos + terminados
 
     def _pintar(self) -> None:
@@ -159,6 +162,7 @@ class Trabajos(QObject):
     def encolar(self, ref: str, titulo: str, archivos: list[str], params: dict, destino: str, simular: bool) -> str:
         t = svc.nuevo(ref, titulo, archivos, params, destino, simular)
         self._lista.anadir(t)
+        self.herramientas.registrarUso(ref)                 # «Recientes» del catálogo: lo que de verdad se usó
         self._pintar()
         self.consola.registrar("info", f"Trabajo {'simulado' if simular else 'nuevo'}: {titulo} ({len(archivos)} archivo(s))")
         self.cambiado.emit()
