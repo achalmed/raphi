@@ -143,7 +143,6 @@ def test_la_ventana_con_el_teclado(tmp_path, muestra):
     r = correr_python(TECLADO, entorno_gui(tmp_path, muestra), plazo=300)
     assert r.returncode == 0, f"código {r.returncode}\n{r.stderr[-3000:]}"
     d = json.loads(r.stdout.strip().splitlines()[-1])
-    print({k: v for k, v in d.items() if k != "errores"})
     assert d["ok"] and not _graves(d["errores"]), "\n".join(_graves(d["errores"]))
     assert d["sin_portada"] and d["tarjetas"] >= 4
     if MOTOR:

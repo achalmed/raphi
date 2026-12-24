@@ -211,6 +211,43 @@ retiraron el 2026-10-27; su historia queda abajo. Sin etiquetas de versión: por
 
 ### Sin publicar
 
+#### Cambiado (2026-12-24, modernización de Raphi Studio)
+
+- **La cola está una sola vez.** Había dos listas del mismo modelo (el panel de la derecha y la vista Cola). Ahora la
+  lista es solo el panel, acoplado: se pliega con F9 (o con el botón «Cola» de la barra, que dice cuánto hay
+  pendiente), se ensancha por su borde y trae el filtro por grupo. La vista Cola (Ctrl+3) es el trabajo elegido —su
+  resultado, sus salidas, su registro— con la lista siempre al lado. `PaginaCola.qml` pasa a ser `PaginaTrabajo.qml`.
+  En una ventana angosta la cola ocupa el centro: primero la lista y, al elegir, el detalle con «Cola» para volver.
+- **La salida del motor (F4) es un panel al pie**, no un diálogo que tapa el taller: se lee mientras se cambia una
+  opción. F4 otra vez la cierra.
+- **El estado vacío de la cola** son dos líneas, no un dibujo que ocupa el panel.
+- Las tarjetas y la zona para soltar usan el radio de la base (antes, el doble).
+
+#### Añadido (2026-12-24)
+
+- **Favoritas y Recientes** en la portada del catálogo, antes de las 92: una herramienta se marca con Ctrl+D (la abierta
+  o la que tiene el foco) o con la estrella de su tarjeta; «Recientes» son las seis últimas que se simularon o
+  procesaron. Se recuerdan entre sesiones; «Ver › Olvidar las recientes» las vacía. Con un área o una búsqueda no
+  aparecen.
+- **El catálogo se recorre con las flechas.** La paleta es una sola parada del tabulador (antes, una por tarjeta: 92);
+  dentro, flechas, Inicio, Fin, e Intro o Espacio para abrir. Desde la búsqueda, la flecha abajo pasa a la paleta e
+  Intro abre la primera herramienta. Con Ctrl+3 el foco queda en la lista de la cola (flechas e Intro).
+- Nombres accesibles donde faltaban (la zona de soltar de la ventana, las barras de avance, el botón de la cola con lo
+  pendiente, la estrella de cada tarjeta); el foco del teclado se ve con un borde de dos píxeles.
+
+#### Corregido (2026-12-24)
+
+- **`install.sh` instalaba gui-comun 3.0.0** cuando no está el repo de al lado, y la ventana necesita la 4.4
+  (`FondoSeleccion`): no cargaba. Instala la 4.5.1, y `escritorio/studio` declara su mínima (`GUI_COMUN_MINIMA`) y, con
+  una anterior, dice cuál hay y cuál hace falta en vez de fallar al cargar el QML.
+- **Las tarjetas del catálogo perdían el borde en un esquema oscuro** (mezclaba un 8 % del texto): usa el contraste de
+  marco del tema, como las tarjetas de Kirigami.
+- **Las secciones de la cola salían repetidas** («Hechos», «Con error», «Hechos»): los terminados se ordenan por
+  sección y, dentro, por fecha; primero lo que tiene error.
+- **`tests/run.sh` no corría con el Python del sistema** (no trae pytest): elige el primer intérprete que lo tenga
+  (`RAPHI_PYTEST_PYTHON`, `python3`, el del `.venv`) y, desde un árbol de trabajo de git, encuentra el `.venv` y
+  gui-comun junto a la copia principal.
+
 #### Cambiado (2026-11-19, el acabado de la familia: gui-comun 4.2)
 
 - **El catálogo**: cada herramienta con su icono de acción (`familias.ICONO_POR_ID`), monocromo sobre una pastilla del

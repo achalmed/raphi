@@ -10,6 +10,26 @@ lo revocado se marca «Superada por …» y no se borra. Los pendientes, con fec
 
 ## Producto
 
+### 2026-12-24 · R15: una sola cola acoplada, portada con favoritas y recientes, catálogo con flechas; afina R14
+
+- **Contexto.** El programa de modernización de las aplicaciones de escritorio
+  (`meta/programa/08-mantenimiento/modernizacion-escritorio-2026-12-24/`) diagnosticó en Raphi Studio: la cola dos
+  veces (panel y vista, dos delegados del mismo modelo), 92 tarjetas iguales que solo se recorrían con Tab, la salida
+  del motor en un diálogo modal y cuatro fallos (versión de gui-comun en `install.sh`, borde de tarjeta en oscuro,
+  secciones repetidas, `tests/run.sh`).
+- **Decisión.** (1) La lista de trabajos vive solo en el panel acoplado de la derecha, plegable (F9) y redimensionable;
+  la vista Cola es el detalle del trabajo elegido, con la lista al lado (visión general, filtro, detalle: R30 de los
+  fundamentos del programa). (2) La portada del catálogo pone antes «Favoritas» y «Recientes»; con un área o una
+  búsqueda no estorban. «Recientes» cuenta lo que se usó (un trabajo encolado), no lo que se abrió para mirar. (3) La
+  paleta es una parada del tabulador con flechas dentro, resuelto en el studio (gui-comun no se toca desde aquí; el
+  «catálogo de tarjetas con flechas» queda propuesto para la base). (4) La salida del motor pasa a un panel al pie.
+  (5) La mínima de gui-comun es la 4.4 y se declara en `escritorio/studio/__init__.py`; no se adopta `Diseno` ni los
+  indicadores de la 4.6 porque esa versión aún no está en el remoto público y `install.sh` no podría instalarla.
+- **Consecuencias.** `PaginaCola.qml` se llama `PaginaTrabajo.qml`. La acción `herr.salida` conserva nombre y atajo y
+  ahora es marcable. Acciones nuevas: `ver.panel_cola` (F9), `herramienta.favorita` (Ctrl+D), `ver.olvidar_recientes`.
+  La forma del taller de R14 (soltar arriba, paleta al centro, cola a la derecha) no cambia. No se tocó el motor, la
+  CLI, la web ni la ventana web.
+
 ### 2026-11-18 · R14: Raphi Studio es un taller (rediseño visual aprobado); afina R12
 
 El autor aprobó el 2026-11-18 las maquetas «con identidad propia» de diez programas («cada programa tiene sus
