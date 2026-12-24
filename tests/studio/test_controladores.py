@@ -150,7 +150,7 @@ def test_paleta_del_taller(piezas):
 @requiere_binding
 def test_operaciones_sin_poder(piezas):
     o, h, a, m = piezas["operaciones"], piezas["herramientas"], piezas["archivos"], piezas["muestra"]
-    assert o.actual == "herramienta" and not o.puedeSimular and o.motivoNoSimular == "Elige primero una herramienta en el catálogo."
+    assert o.actual == "herramienta" and not o.puedeSimular and o.motivoNoSimular == "Ninguna herramienta abierta."
     h.irA("unir")
     assert "necesita al menos 2" in o.motivoNoSimular
     a.agregar([str(m.archivos["pdf"]), str(m.archivos["srt"])])
@@ -162,9 +162,9 @@ def test_operaciones_sin_poder(piezas):
     assert "Herramienta: Unir PDF" in o.textoConfirmacion and "Archivos: 2 archivos" in o.textoConfirmacion
     h.fijarEnCarpeta(True)
     h.fijarDestino("")
-    assert "Elige la carpeta de salida" in o.motivoNoSimular
+    assert "Falta la carpeta de salida" in o.motivoNoSimular
     o.fijar("doctor")
-    assert o.puedeSimular and not o.escribe and o.verbo == "Ejecutar" and o.motivoNoAplicar.startswith("Esta operación no tiene modo")
+    assert o.puedeSimular and not o.escribe and o.verbo == "Ejecutar" and o.motivoNoAplicar.startswith("Solo lectura")
     o.fijar("formatos")
     assert o.puedeSimular and o.ordenSimular.endswith("anexo.pdf")
 
@@ -351,3 +351,21 @@ def test_el_panel_de_la_cola_se_pliega_y_se_recuerda(piezas):
     e.fijarVista("cola")
     assert e.colaAbierta and e.vista == "cola"
     e.fijarVista("catalogo")
+
+
+def test_el_ancho_del_panel_de_la_cola_se_recuerda(piezas):
+    """El ancho que se le da al panel de la cola al arrastrar su borde se guarda y vuelve en la sesión siguiente (0: el
+    de la familia); un valor estropeado en los ajustes no rompe el arranque."""
+    from escritorio.studio.controladores.espacio import Espacio
+    e = piezas["espacio"]
+    assert e.anchoCola == 0
+    avisos = []
+    e.anchoColaCambiado.connect(lambda: avisos.append(e.anchoCola))
+    e.fijarAnchoCola(412)
+    e.fijarAnchoCola(412)
+    assert e.anchoCola == 412 and avisos == [412]
+    assert Espacio(piezas["consola"], piezas["ajustes"]).anchoCola == 412
+    e._s.setValue("ventana/cola_ancho", "ancho")
+    assert Espacio(piezas["consola"], piezas["ajustes"]).anchoCola == 0
+    e.fijarAnchoCola(-5)
+    assert e.anchoCola == 0

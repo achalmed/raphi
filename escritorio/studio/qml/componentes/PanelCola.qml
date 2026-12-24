@@ -12,6 +12,7 @@ import QtQuick.Layouts
 import QtQuick.Controls as QQC2
 import org.kde.kirigami as Kirigami
 import GuiComun
+import GuiComun.Diseno
 
 ColumnLayout {
     id: panel
@@ -40,21 +41,8 @@ ColumnLayout {
         Layout.margins: Kirigami.Units.smallSpacing
         Layout.leftMargin: Kirigami.Units.largeSpacing
         spacing: Kirigami.Units.smallSpacing
-        ColumnLayout {
-            Layout.fillWidth: true
-            spacing: 0
-            Kirigami.Heading { level: 4; text: "Cola"; Layout.fillWidth: true }
-            QQC2.Label {
-                Layout.fillWidth: true
-                text: panel.c.todos === 0 ? "Sin trabajos"
-                      : [panel.c.en_curso ? panel.c.en_curso + " en curso" : "", panel.c.en_cola ? panel.c.en_cola + " en cola" : "",
-                         panel.c.hechos ? panel.c.hechos + " hecho" + (panel.c.hechos === 1 ? "" : "s") : "",
-                         panel.c.con_error ? panel.c.con_error + " con error" : ""].filter(x => x).join(" · ")
-                font: Kirigami.Theme.smallFont
-                color: Kirigami.Theme.disabledTextColor
-                elide: Text.ElideRight
-            }
-        }
+        // las cifras de cada estado van en el filtro de abajo: aquí, solo el nombre del panel
+        Kirigami.Heading { level: 4; text: "Cola"; Layout.fillWidth: true }
         // limpiar solo existe cuando hay algo terminado (un botón apagado en la cabecera de un panel vacío no dice nada)
         BotonAccion { accion: studio.acciones.accion("trabajos.limpiar"); conTexto: false; visible: panel.c.hechos + panel.c.con_error > 0 }
         QQC2.ToolButton {
@@ -160,7 +148,7 @@ ColumnLayout {
         Accessible.role: Accessible.List
         QQC2.ScrollBar.vertical: QQC2.ScrollBar {}
         section.property: "seccion"
-        section.delegate: Kirigami.ListSectionHeader { required property string section; width: lista.width - Kirigami.Units.smallSpacing * 2; text: section }
+        section.delegate: Kirigami.ListSectionHeader { required property string section; width: lista.width - Diseno.separacion; text: section }
         leftMargin: Kirigami.Units.smallSpacing
         rightMargin: Kirigami.Units.smallSpacing
         spacing: Kirigami.Units.smallSpacing / 2
@@ -178,19 +166,19 @@ ColumnLayout {
             required property int index
             readonly property bool elegida: panel.t.hayActual && panel.t.id === model.id
             readonly property bool conFoco: lista.activeFocus && ListView.isCurrentItem
-            width: lista.width - Kirigami.Units.smallSpacing * 2
+            width: lista.width - Diseno.separacion
             hoverEnabled: true
             focusPolicy: Qt.NoFocus                       // el foco es de la lista (una parada del tabulador), no de cada fila
             onClicked: panel.abrir(index)
             Accessible.name: model.titulo + ": " + model.estado + (elegida ? ", elegido" : "")
             Accessible.description: model.archivos + (model.mensaje ? ". " + model.mensaje : "")
-            QQC2.ToolTip.text: "Ver el trabajo: su resultado, sus salidas y su registro"
+            QQC2.ToolTip.text: "Ver el trabajo"
             QQC2.ToolTip.visible: hovered
             QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
             // sin los márgenes que el estilo de KDE deja alrededor del fondo: el fondo es la fila entera y
             // el contenido respeta su relleno (con ellos, la marca de lo elegido caía encima del texto)
             leftInset: 0; rightInset: 0; topInset: 0; bottomInset: 0
-            topPadding: Kirigami.Units.smallSpacing * 2; bottomPadding: Kirigami.Units.smallSpacing * 2
+            topPadding: Diseno.separacion; bottomPadding: Diseno.separacion
             background: FondoSeleccion { elegida: fila.elegida; sobre: fila.hovered; pulsada: fila.pressed; foco: fila.conFoco }
             contentItem: ColumnLayout {
                 spacing: Kirigami.Units.smallSpacing / 2
@@ -235,23 +223,16 @@ ColumnLayout {
                 }
             }
         }
-        // vacía: dos líneas arriba, sin el dibujo grande (el panel está siempre a la vista: no es una página)
+        // vacía: una línea arriba, sin el dibujo grande (el panel está siempre a la vista: no es una página)
         ColumnLayout {
             anchors { top: parent.top; left: parent.left; right: parent.right; margins: Kirigami.Units.largeSpacing }
             visible: lista.count === 0
             spacing: Kirigami.Units.smallSpacing
             QQC2.Label {
                 Layout.fillWidth: true
-                text: panel.t.total === 0 ? "La cola está vacía" : "Ningún trabajo " + panel.e.textoGrupo.toLowerCase()
-                wrapMode: Text.WordWrap
-            }
-            QQC2.Label {
-                Layout.fillWidth: true
-                visible: panel.t.total === 0
-                text: "Elige una herramienta y procesa (Ctrl+Intro): el trabajo aparece aquí con su avance."
-                wrapMode: Text.WordWrap
-                font: Kirigami.Theme.smallFont
+                text: panel.t.total === 0 ? "Sin trabajos" : "Ningún trabajo " + panel.e.textoGrupo.toLowerCase()
                 color: Kirigami.Theme.disabledTextColor
+                wrapMode: Text.WordWrap
             }
         }
     }

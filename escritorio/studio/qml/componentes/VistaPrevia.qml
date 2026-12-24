@@ -10,7 +10,7 @@ import GuiComun
 QQC2.Control {
     id: raiz
     readonly property var v: studio.vista
-    property string vacio: "Elige una entrada o una salida para verla aquí"
+    property string vacio: ""
     padding: 0
     Kirigami.Theme.colorSet: Kirigami.Theme.View
     Kirigami.Theme.inherit: false
@@ -37,7 +37,7 @@ QQC2.Control {
             Kirigami.PlaceholderMessage {                                  // 0 · nada
                 icon.name: raiz.v.ruta === "" ? "view-preview" : raiz.v.tipo === "carpeta" ? "folder" : "unknown"
                 text: raiz.v.ruta === "" ? "Vista previa" : raiz.v.tipo === "carpeta" ? "Una carpeta" : "Sin vista previa"
-                explanation: raiz.v.ruta === "" ? raiz.vacio : "Ábrelo con su aplicación o muéstralo en Dolphin (los botones de arriba)."
+                explanation: raiz.v.ruta === "" ? raiz.vacio : ""
             }
             Image {                                                        // 1 · imagen
                 source: raiz.v.tipo === "imagen" ? raiz.v.url : ""
@@ -76,7 +76,7 @@ QQC2.Control {
             Layout.fillWidth: true
             visible: false
             type: Kirigami.MessageType.Warning
-            text: "Este sistema no tiene el módulo QtMultimedia de QML: el audio y el vídeo no se pueden reproducir aquí (ábrelos con su aplicación)."
+            text: "Falta el módulo QtMultimedia de QML: no se puede reproducir aquí."
         }
     }
 }

@@ -13,6 +13,7 @@ import QtQuick.Layouts
 import QtQuick.Controls as QQC2
 import org.kde.kirigami as Kirigami
 import GuiComun
+import GuiComun.Diseno
 import "componentes"
 
 VentanaBase {
@@ -118,8 +119,11 @@ VentanaBase {
             PanelCola {
                 id: panelCola
                 QQC2.SplitView.fillWidth: ventana.soloLaLista
-                QQC2.SplitView.preferredWidth: Kirigami.Units.gridUnit * 18
+                // el ancho que se le dio al arrastrar su borde se recuerda (sin él, el de los paneles de la familia)
+                QQC2.SplitView.preferredWidth: espacio.anchoCola > 0 ? espacio.anchoCola : Diseno.anchoPanel
                 QQC2.SplitView.minimumWidth: Kirigami.Units.gridUnit * 14
+                QQC2.SplitView.maximumWidth: ventana.soloLaLista ? Infinity : ventana.width / 2
+                onWidthChanged: if (QQC2.SplitView.view && QQC2.SplitView.view.resizing && !ventana.soloLaLista) espacio.fijarAnchoCola(Math.round(width))
                 visible: ventana.angosta ? ventana.soloLaLista : espacio.colaAbierta
             }
         }
@@ -172,27 +176,24 @@ VentanaBase {
     }
     Kirigami.PromptDialog {
         id: dialogoVenv
-        title: "El entorno del motor"
-        subtitle: (studio.ajustes.hayVenv ? "El motor corre como proceso con " + studio.ajustes.interpreteMotor + " (el .venv del repo: pikepdf, PyMuPDF, Pillow, pyhanko…); la ventana, con el Python del sistema."
-                                           : "No existe el .venv del repo: las herramientas que necesitan pikepdf, PyMuPDF o Pillow fallarán.")
-                  + "\n\nPara crearlo (sin sudo ni apt):\n" + studio.ajustes.ordenVenv
+        title: "Entorno del motor"
+        subtitle: (studio.ajustes.hayVenv ? "Intérprete: " + studio.ajustes.interpreteMotor : "Falta el .venv del repo.")
+                  + "\n\nPara crearlo:\n" + studio.ajustes.ordenVenv
         standardButtons: Kirigami.Dialog.Close
         customFooterActions: [Kirigami.Action { text: "Copiar la orden"; icon.name: "edit-copy"; onTriggered: { espacio.copiar(studio.ajustes.ordenVenv); dialogoVenv.close() } }]
     }
     Kirigami.PromptDialog {
         id: dialogoDolphin
         title: "Menús de Dolphin"
-        subtitle: (ops.dolphinInstalado ? "Están instalados: clic derecho sobre un archivo → Raphi → la herramienta, sin abrir la ventana."
-                                        : "No están instalados. Añaden «Raphi ▸ Abrir en Raphi · Comprimir PDF · PDF a Word · A JPG · A PDF · Quitar metadatos…» al clic derecho de Dolphin.")
-                  + "\n\nSe escriben en la configuración de KDE de tu usuario (kio/servicemenus); quitarlos borra solo los de Raphi."
+        subtitle: ops.dolphinInstalado ? "Instalados: clic derecho sobre un archivo › Raphi." : "No instalados. Añaden el submenú «Raphi» al clic derecho de Dolphin."
         standardButtons: Kirigami.Dialog.Cancel
-        customFooterActions: [Kirigami.Action { text: ops.dolphinInstalado ? "Quitar los menús" : "Instalar los menús"; icon.name: ops.dolphinInstalado ? "list-remove" : "list-add"; onTriggered: { ops.instalarDolphin(!ops.dolphinInstalado); dialogoDolphin.close() } }]
+        customFooterActions: [Kirigami.Action { text: ops.dolphinInstalado ? "Quitar" : "Instalar"; icon.name: ops.dolphinInstalado ? "list-remove" : "list-add"; onTriggered: { ops.instalarDolphin(!ops.dolphinInstalado); dialogoDolphin.close() } }]
     }
     Kirigami.PromptDialog {
         id: dialogoFaltan
-        title: "Lo que falta en esta máquina"
-        subtitle: herramientas.faltantes.length === 0 ? "Están todos los programas y módulos: cada herramienta puede correr."
-                  : herramientas.faltantes.map(f => f.programa + " — lo usan: " + f.usan.join(", ")).join("\n") + "\n\nLos programas del sistema los instala backends/docflow/install.sh; los módulos de Python, install.sh (el .venv)."
+        title: "Lo que falta"
+        subtitle: herramientas.faltantes.length === 0 ? "No falta nada."
+                  : herramientas.faltantes.map(f => f.programa + ": " + f.usan.join(", ")).join("\n") + "\n\nProgramas: backends/docflow/install.sh · Módulos de Python: install.sh"
         standardButtons: Kirigami.Dialog.Close
     }
     DialogoVigilar { id: dialogoVigilar }

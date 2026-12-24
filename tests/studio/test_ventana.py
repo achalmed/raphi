@@ -101,7 +101,7 @@ def test_abre_y_cierra_su_ventana(tmp_path, muestra):
     assert datos["en_cola"][0] == "cola" and datos["en_cola"][1].startswith("Cola") and datos["catalogo"][0] == "catalogo" and datos["catalogo"][1] >= 1
     if MOTOR:
         assert datos["total"] >= 60 and datos["corrio"] and datos["estado"] == "hecho" and datos["simulado"] and "entrevista.vtt" in datos["resultado"]
-        assert datos["resumen"].startswith(f"{datos['total']} herramientas · ") and "1 trabajo: 1 hecho" in datos["resumen"]
+        assert datos["resumen"].startswith(f"{datos['total']} herramientas") and "trabajo" not in datos["resumen"]      # las cifras de la cola, solo en la cola
     assert datos["contexto"].startswith("Convertir subtítulos · 1 archivo: entrevista.srt") and datos["titulo"].startswith("Convertir subtítulos")
 
 
@@ -227,5 +227,5 @@ def test_un_gui_comun_viejo_se_dice_y_no_se_carga(monkeypatch):
     assert studio.motivo_gui_comun() == ""
     monkeypatch.setattr(gui_comun, "__version__", "3.0.0")
     motivo = studio.motivo_gui_comun()
-    assert "3.0.0" in motivo and "4.4" in motivo and "raphi --web" in motivo
+    assert "3.0.0" in motivo and "4.6" in motivo and "raphi --web" in motivo
     assert studio._numeros("v4.5.1") == (4, 5, 1) and studio._numeros("4.6.0.dev1") == (4, 6, 0)

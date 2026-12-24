@@ -62,7 +62,7 @@ ColumnLayout {
     onQuiereChanged: porOmision()
 
     Kirigami.Heading { level: 4; text: raiz.p.etiqueta || "Tramo" }
-    QQC2.Label { visible: raiz.vivo; text: "Está en vivo: elige qué parte bajar (por la hora)."; color: Kirigami.Theme.disabledTextColor; Layout.fillWidth: true; wrapMode: Text.WordWrap }
+    QQC2.Label { visible: raiz.vivo; text: "En vivo"; color: Kirigami.Theme.disabledTextColor; Layout.fillWidth: true; wrapMode: Text.WordWrap }
     RowLayout {
         Layout.fillWidth: true
         visible: !raiz.vivo
@@ -79,10 +79,9 @@ ColumnLayout {
             Layout.fillWidth: true
             visible: raiz.vivo
             spacing: Kirigami.Units.smallSpacing
-            QQC2.Label { text: "Atajos:"; color: Kirigami.Theme.disabledTextColor; height: implicitHeight }
             Repeater {
                 model: [5, 15, 30]
-                QQC2.Button { text: "Los últimos " + modelData + " min"; onClicked: raiz.escribir(Math.max(raiz.escala[0], raiz.escala[1] - modelData * 60), raiz.escala[1]) }
+                QQC2.Button { text: "Últimos " + modelData + " min"; onClicked: raiz.escribir(Math.max(raiz.escala[0], raiz.escala[1] - modelData * 60), raiz.escala[1]) }
             }
         }
         QQC2.RangeSlider {
@@ -135,7 +134,7 @@ ColumnLayout {
         QQC2.Label {
             Layout.fillWidth: true
             visible: !!raiz.actual
-            text: raiz.actual ? "Se bajarán " + raiz.reloj(raiz.actual[1] - raiz.actual[0]) + (raiz.vivo ? " (horas locales)" : "") : ""
+            text: raiz.actual ? "Duración: " + raiz.reloj(raiz.actual[1] - raiz.actual[0]) : ""
             color: Kirigami.Theme.disabledTextColor
             wrapMode: Text.WordWrap
         }

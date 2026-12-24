@@ -13,6 +13,7 @@ import QtQuick.Layouts
 import QtQuick.Controls as QQC2
 import org.kde.kirigami as Kirigami
 import GuiComun
+import GuiComun.Diseno
 
 QQC2.ScrollView {
     id: pagina
@@ -58,7 +59,7 @@ QQC2.ScrollView {
     function asegurarVisible(pieza) {
         const lienzo = pagina.contentItem
         const y = pieza.mapToItem(columna, 0, 0).y
-        const margen = Kirigami.Units.largeSpacing * 2
+        const margen = Diseno.holgado
         if (y - margen < lienzo.contentY) lienzo.contentY = Math.max(0, y - margen)
         else if (y + pieza.height + margen > lienzo.contentY + lienzo.height) lienzo.contentY = y + pieza.height + margen - lienzo.height
     }
@@ -123,25 +124,19 @@ QQC2.ScrollView {
                 readonly property alias tarjetas: tarjetas
                 readonly property color tono: paleta.rol(modelData.rol || "gris")
                 Layout.fillWidth: true
-                Layout.leftMargin: Kirigami.Units.largeSpacing * 2
-                Layout.rightMargin: Kirigami.Units.largeSpacing * 2
-                Layout.topMargin: Kirigami.Units.largeSpacing * 2
+                Layout.leftMargin: Diseno.holgado
+                Layout.rightMargin: Diseno.holgado
+                Layout.topMargin: Diseno.holgado
                 spacing: Kirigami.Units.largeSpacing
 
-                // el grupo: su pastilla, su nombre, cuántas y para qué
+                // el grupo: su pastilla, su nombre y cuántas (para qué sirve lo dicen sus tarjetas)
                 RowLayout {
                     Layout.fillWidth: true
                     spacing: Kirigami.Units.largeSpacing
                     Pastilla { icono: grupo.modelData.icono; tono: grupo.tono; lado: Kirigami.Units.gridUnit * 1.6 }
                     Kirigami.Heading { level: 2; text: grupo.modelData.texto }
-                    EtiquetaNivel { text: grupo.modelData.herramientas.length; Layout.alignment: Qt.AlignVCenter }
-                    QQC2.Label {
-                        Layout.fillWidth: true
-                        text: grupo.modelData.descripcion
-                        color: Kirigami.Theme.disabledTextColor
-                        elide: Text.ElideRight
-                        leftPadding: Kirigami.Units.smallSpacing
-                    }
+                    QQC2.Label { text: grupo.modelData.herramientas.length; color: Kirigami.Theme.disabledTextColor; Layout.alignment: Qt.AlignBaseline }
+                    Item { Layout.fillWidth: true }
                 }
 
                 // sus herramientas, en tarjetas que responden al ratón y al teclado
@@ -198,22 +193,22 @@ QQC2.ScrollView {
                             Accessible.description: modelData.descripcion + ". " + modelData.estado + (modelData.favorita ? ". Favorita" : "")
                                                     + (modelData.sirve ? ". Sirve para las entradas" : "")
                             Accessible.role: Accessible.Button
-                            QQC2.ToolTip.text: modelData.descripcion + "\n" + modelData.areaTexto
+                            QQC2.ToolTip.text: modelData.descripcion + "\n" + modelData.formatos + (modelData.larga ? " · tarda" : "")
                             QQC2.ToolTip.visible: hovered && !estrella.hovered
                             QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
                             // sin los márgenes que el estilo de KDE deja alrededor del fondo: el fondo es la fila entera y
                             // el contenido respeta su relleno (con ellos, la marca de lo elegido caía encima del texto)
                             leftInset: 0; rightInset: 0; topInset: 0; bottomInset: 0
                             padding: Kirigami.Units.largeSpacing
-                            topPadding: Kirigami.Units.smallSpacing * 2; bottomPadding: Kirigami.Units.smallSpacing * 2
+                            topPadding: Diseno.separacion; bottomPadding: Diseno.separacion
                             // el borde, con el contraste de marco del tema (el de las tarjetas y los separadores de
                             // Kirigami): con el 8 % de antes la tarjeta se quedaba sin borde en un esquema oscuro
                             background: Rectangle {
-                                radius: Kirigami.Units.cornerRadius
+                                radius: Diseno.radio
                                 color: pieza.pressed ? Kirigami.ColorUtils.tintWithAlpha(Kirigami.Theme.backgroundColor, pieza.tono, 0.14)
                                      : pieza.hovered || pieza.visualFocus ? Kirigami.ColorUtils.tintWithAlpha(Kirigami.Theme.backgroundColor, pieza.tono, 0.08)
                                      : "transparent"
-                                border.width: pieza.visualFocus ? 2 : 1
+                                border.width: pieza.visualFocus ? Diseno.trazoGrueso : Diseno.trazo
                                 border.color: pieza.visualFocus ? Kirigami.Theme.focusColor
                                             : pieza.hovered ? Kirigami.ColorUtils.tintWithAlpha(Kirigami.Theme.backgroundColor, pieza.tono, 0.40)
                                             : Kirigami.ColorUtils.linearInterpolation(Kirigami.Theme.backgroundColor, Kirigami.Theme.textColor, Kirigami.Theme.frameContrast)
@@ -258,34 +253,27 @@ QQC2.ScrollView {
                                         Layout.fillWidth: true
                                         Layout.rightMargin: estrella.opacity > 0 ? estrella.width - Kirigami.Units.largeSpacing : 0
                                     }
-                                    QQC2.Label {
-                                        text: pieza.modelData.descripcion
-                                        wrapMode: Text.WordWrap
-                                        maximumLineCount: 2
-                                        elide: Text.ElideRight
-                                        Layout.fillWidth: true
-                                        font.pointSize: Kirigami.Theme.smallFont.pointSize
-                                        opacity: 0.8
-                                    }
+                                    // una línea: qué hace (entera, con lo que acepta, en la pista al pasar el ratón)
                                     RowLayout {
                                         Layout.fillWidth: true
-                                        Layout.topMargin: Kirigami.Units.smallSpacing / 2
                                         spacing: Kirigami.Units.smallSpacing
                                         QQC2.Label {
+                                            objectName: "resumenPieza"
+                                            text: pieza.modelData.resumen
+                                            maximumLineCount: 1
+                                            elide: Text.ElideRight
                                             Layout.fillWidth: true
-                                            text: pieza.modelData.formatos
-                                            elide: Text.ElideRight
                                             font.pointSize: Kirigami.Theme.smallFont.pointSize
-                                            color: Kirigami.Theme.disabledTextColor
+                                            opacity: 0.8
                                         }
-                                        // lo que le falta a la máquina, o que tarda: etiquetas del color de su nivel
+                                        // solo lo que impide usarla: lo que le falta a la máquina
                                         EtiquetaNivel {
-                                            visible: !pieza.modelData.disponible || pieza.modelData.larga
-                                            text: !pieza.modelData.disponible ? pieza.modelData.estado : "tarda"
-                                            nivel: !pieza.modelData.disponible ? "negativo" : "neutro"
-                                            icono: !pieza.modelData.disponible ? "dialog-warning" : "chronometer"
+                                            visible: !pieza.modelData.disponible
+                                            text: pieza.modelData.estado
+                                            nivel: "negativo"
+                                            icono: "dialog-warning"
                                             elide: Text.ElideRight
-                                            Layout.maximumWidth: pieza.width * 0.55
+                                            Layout.maximumWidth: pieza.width * 0.45
                                         }
                                     }
                                 }
@@ -303,9 +291,9 @@ QQC2.ScrollView {
             Layout.rightMargin: Kirigami.Units.gridUnit * 4
             visible: pagina.h.paleta.length === 0
             icon.name: pagina.h.total === 0 ? "view-refresh" : "edit-find"
-            text: pagina.h.total === 0 ? (pagina.h.motivoSinFichas ? "El motor no respondió" : "Leyendo las fichas del motor…") : "Ninguna herramienta"
-            explanation: pagina.h.total === 0 ? (pagina.h.motivoSinFichas || "F6 las vuelve a leer.") : "Nada cumple «" + pagina.e.textoFiltro + "»."
+            text: pagina.h.total === 0 ? (pagina.h.motivoSinFichas ? "El motor no respondió" : "Leyendo las fichas…") : "Nada cumple «" + pagina.e.textoFiltro + "»"
+            explanation: pagina.h.total === 0 ? pagina.h.motivoSinFichas : ""
         }
-        Item { Layout.preferredHeight: Kirigami.Units.largeSpacing * 2 }
+        Item { Layout.preferredHeight: Diseno.holgado }
     }
 }

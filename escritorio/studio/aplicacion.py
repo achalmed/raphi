@@ -47,10 +47,8 @@ REPO = rutas.REPO
 APP_ID = "raphi"
 NOMBRE = APP_NAME
 NOMBRE_SOCKET = "raphi-escritorio"          # el mismo que la ventana web: Dolphin y la CLI no saben cuál está abierta
-DESCRIPCION = ("Un estudio de documentos, PDF, imágenes, audio y vídeo en tu máquina: el catálogo de herramientas del motor de Raphi por áreas "
-               "con lo que les falta, el espacio de trabajo de cada una (entradas, vista previa, opciones generadas de su ficha) y la cola de trabajos "
-               "con su progreso, su resultado, su registro y repetir. F5 simula (el plan: qué se producirá y dónde) y Ctrl+Intro procesa tras confirmar; el "
-               "original nunca se toca. El motor corre como proceso con el entorno del repo; la misma herramienta está en la CLI (raphi), en la web y en Qillqa.")
+DESCRIPCION = ("Documentos, PDF, imágenes, audio y vídeo en esta máquina: el catálogo del motor de Raphi, el espacio de cada herramienta "
+               "y la cola de trabajos. Simular muestra el plan; Procesar pide confirmación; el original no se toca.")
 ACENTO = "violeta"
 
 
@@ -95,7 +93,7 @@ def construir(app: Aplicacion, cache: Path | None = None, releer: bool = True) -
 
     # --- Archivo
     acciones.registrar("archivo.anadir", "&Añadir archivos…", "document-import", StandardKey.Open, "Archivo", al_disparar=pedir("elegir_archivos"),
-                       descripcion="Archivos de entrada, con el diálogo de KDE (también se sueltan desde Dolphin sobre la ventana)")
+                       descripcion="Añade archivos de entrada")
     acciones.registrar("archivo.anadir_carpeta", "Añadir una &carpeta…", "folder-open", "Ctrl+Shift+O", "Archivo", al_disparar=pedir("elegir_carpeta"),
                        descripcion="Una carpeta entera como entrada (las herramientas que trabajan con carpetas)")
     acciones.registrar("archivo.quitar", "&Quitar de las entradas", "list-remove", "Delete", "Archivo", habilitada=False, al_disparar=pedir("quitar_archivos"))
@@ -125,22 +123,22 @@ def construir(app: Aplicacion, cache: Path | None = None, releer: bool = True) -
                        descripcion="Muestra o pliega la cola de trabajos, a la derecha del taller")
     acciones.registrar("herr.salida", "&Salida del motor", "utilities-terminal", "F4", "Herramientas", marcable=True,
                        al_disparar=lambda *_: interfaz.pedir.emit("salida", {"alternar": True}),
-                       descripcion="La salida íntegra del motor y el registro de la ventana, en un panel al pie que no tapa el taller")
+                       descripcion="La salida del motor y el registro, al pie")
     acciones.registrar("ver.olvidar_recientes", "&Olvidar las recientes", "edit-clear-history", None, "Ver", habilitada=False,
                        al_disparar=lambda *_: herramientas.olvidarRecientes(), descripcion="Vacía «Recientes» del catálogo; las favoritas no se tocan")
     acciones.registrar("ver.releer", "&Releer las fichas", "view-refresh", "F6", "Ver", al_disparar=lambda *_: herramientas.releer(), operacion="lectura",
                        descripcion="Vuelve a pedir al motor sus operaciones, recetas y lo que falta en esta máquina")
     # --- Herramienta
     acciones.registrar("op.simular", "&Simular", "system-run", StandardKey.Refresh, "Herramienta", al_disparar=operaciones.simular, operacion="simulacion",
-                       descripcion="La herramienta sobre las entradas sin escribir nada: el plan (qué se producirá y dónde) en la cola")
+                       descripcion="El plan de la herramienta sobre las entradas, sin escribir nada")
     acciones.registrar("op.aplicar", "&Procesar…", "media-playback-start", "Ctrl+Return", "Herramienta", habilitada=False, al_disparar=operaciones.aplicar,
                        operacion="escritura", confirmar=True, consecuencias=lambda: operaciones.textoConfirmacion or "Procesa las entradas con la herramienta.",
-                       descripcion="Muestra la herramienta, las entradas, las opciones y la salida; si confirmas, el trabajo va a la cola de verdad")
+                       descripcion="Pide confirmación y pone el trabajo en la cola")
     acciones.registrar("op.cancelar", "&Detener el trabajo", "process-stop", "Escape", "Herramienta", habilitada=False, al_disparar=operaciones.cancelar,
                        descripcion="Detiene el trabajo en curso (también el programa que esté corriendo)")
     acciones.registrar("herramienta.favorita", "&Favorita", "rating", "Ctrl+D", "Herramienta", marcable=True, habilitada=False,
                        al_disparar=lambda *_: herramientas.alternarFavorita(herramientas.objetivo_favorita()),
-                       descripcion="Marca o desmarca la herramienta abierta (o la que tiene el foco en el catálogo): las favoritas van primero")
+                       descripcion="Marca o desmarca la herramienta como favorita")
     acciones.registrar("herramienta.restablecer", "&Restablecer las opciones", "edit-undo", "Ctrl+Shift+R", "Herramienta", habilitada=False,
                        al_disparar=lambda *_: herramientas.restablecerOpciones(), descripcion="Vuelve a las opciones por omisión de la herramienta")
     # --- Cola
@@ -148,7 +146,7 @@ def construir(app: Aplicacion, cache: Path | None = None, releer: bool = True) -
                        al_disparar=lambda *_: trabajos.repetir(trabajos.id), descripcion="El mismo trabajo (entradas, opciones y salida) otra vez a la cola")
     acciones.registrar("trabajos.quitar", "&Quitar de la cola", "list-remove", None, "Cola", habilitada=False, al_disparar=lambda *_: trabajos.quitarDeLaCola(trabajos.id))
     acciones.registrar("trabajos.limpiar", "&Limpiar los terminados", "edit-clear-history", None, "Cola", al_disparar=lambda *_: trabajos.limpiarHechos(),
-                       descripcion="Quita de la lista los trabajos hechos, fallidos y cancelados; las salidas no se tocan")
+                       descripcion="Quita de la lista los trabajos terminados; las salidas no se tocan")
     acciones.registrar("trabajos.herramienta", "Ir a su &herramienta", "go-jump", None, "Cola", habilitada=False, al_disparar=lambda *_: herramientas.irA(trabajos.ref))
     # --- Herramientas (del motor y del escritorio)
     for o in ops.OPERACIONES:
@@ -258,7 +256,7 @@ def construir(app: Aplicacion, cache: Path | None = None, releer: bool = True) -
         acciones.habilitar("herr.lanzador", not activa)
 
     def barra_estado():
-        espacio.fijarResumen(f"{herramientas.resumen} · {trabajos.resumen}")
+        espacio.fijarResumen(herramientas.resumen)      # los trabajos y sus cifras están en la cola: no se repiten aquí
         partes = []
         if herramientas.hayActual:
             partes.append(f"{herramientas.titulo} · {archivos.resumen}")

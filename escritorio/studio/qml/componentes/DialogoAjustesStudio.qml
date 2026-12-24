@@ -17,17 +17,17 @@ DialogoAjustes {
         id: paginaGeneral
         ColumnLayout {
             function guardar() { dialogo.a.filtrarAlRecibir = filtrar.checked; dialogo.a.terminal = terminal.text }
-            FormCard.FormHeader { title: "Lo que llega" }
+            FormCard.FormHeader { title: "Catálogo" }
             FormCard.FormCard {
-                FormCard.FormCheckDelegate { id: filtrar; text: "Al soltar archivos, dejar la tabla con las herramientas que los aceptan"; checked: dialogo.a.filtrarAlRecibir; description: "Si solo una sirve, queda elegida. Ver › Solo las que aceptan los archivos lo quita." }
+                FormCard.FormCheckDelegate { id: filtrar; text: "Al soltar archivos, mostrar solo las herramientas que los aceptan"; checked: dialogo.a.filtrarAlRecibir }
             }
-            FormCard.FormHeader { title: "El motor" }
+            FormCard.FormHeader { title: "Motor" }
             FormCard.FormCard {
-                FormCard.FormTextDelegate { text: "El motor corre como proceso con " + dialogo.a.interpreteMotor + (dialogo.a.hayVenv ? " (el .venv del repo)." : ". No existe el .venv del repo: Herramientas › El entorno del motor… dice cómo crearlo.") }
+                FormCard.FormTextDelegate { text: "Intérprete"; description: dialogo.a.interpreteMotor + (dialogo.a.hayVenv ? "" : " · falta el .venv del repo") }
             }
             FormCard.FormHeader { title: "Sistema" }
             FormCard.FormCard {
-                FormCard.FormTextFieldDelegate { id: terminal; label: "Terminal para «Abrir terminal aquí»"; text: dialogo.a.terminal; placeholderText: "konsole" }
+                FormCard.FormTextFieldDelegate { id: terminal; label: "Terminal"; text: dialogo.a.terminal; placeholderText: "konsole" }
             }
         }
     }

@@ -54,6 +54,10 @@ girar(600)
 r = {"ok": ok}
 catalogo = raiz.findChild(QObject, "paginaCatalogo")
 panel = raiz.findChild(QObject, "panelCola")
+# --- el ancho del panel de la cola: el guardado manda sobre el de la familia
+r["ancho_inicial"] = round(panel.property("width"))
+e.fijarAnchoCola(r["ancho_inicial"] + 60); girar(300)
+r["ancho_recordado"] = round(panel.property("width"))
 grupos = h.paleta
 orden = [x["ref"] for g in grupos for x in g["herramientas"]]
 r["sin_portada"] = not any(g["portada"] for g in grupos)
@@ -145,6 +149,7 @@ def test_la_ventana_con_el_teclado(tmp_path, muestra):
     d = json.loads(r.stdout.strip().splitlines()[-1])
     assert d["ok"] and not _graves(d["errores"]), "\n".join(_graves(d["errores"]))
     assert d["sin_portada"] and d["tarjetas"] >= 4
+    assert d["ancho_inicial"] > 0 and d["ancho_recordado"] == d["ancho_inicial"] + 60, (d["ancho_inicial"], d["ancho_recordado"])
     if MOTOR:
         assert d["tarjetas"] >= 60
     # la paleta es una sola parada del tabulador (antes, una por tarjeta: 92), antes y después de moverse

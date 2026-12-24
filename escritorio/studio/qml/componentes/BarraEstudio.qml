@@ -40,7 +40,7 @@ QQC2.ToolBar {
             Kirigami.SearchField {
                 id: busqueda
                 Layout.preferredWidth: Kirigami.Units.gridUnit * 16
-                placeholderText: "Buscar una herramienta (Ctrl+F)"
+                placeholderText: "Buscar (Ctrl+F)"
                 text: barra.e.busqueda
                 onTextChanged: barra.e.fijarBusqueda(text)
                 Keys.onEscapePressed: { text = ""; focus = false }

@@ -223,7 +223,7 @@ class Trabajos(QObject):
             self._fijar_actual(t.id)                 # las salidas y su vista previa
         self._refrescar(t)
         if t.estado == "hecho":
-            self.aviso.emit(f"{t.titulo}{' (simulación)' if t.simular else ''}: {t.mensaje}" + (" · revisa el plan y aplica con Ctrl+Intro." if t.simular else "."),
+            self.aviso.emit(f"{t.titulo}{' (simulación)' if t.simular else ''}: {t.mensaje}" + ".",
                             "informacion" if t.simular else "positivo")
         else:
             self.aviso.emit(f"{t.titulo}: {t.mensaje}", "aviso" if t.estado == "cancelado" else "error")

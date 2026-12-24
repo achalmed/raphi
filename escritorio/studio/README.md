@@ -2,7 +2,7 @@
 tipo: readme
 estado: activo
 ---
-# escritorio/studio/ — Raphi Studio, el estudio multimedia (QML + Kirigami sobre gui-comun 4.4 o posterior)
+# escritorio/studio/ — Raphi Studio, el estudio multimedia (QML + Kirigami sobre gui-comun 4.6 o posterior)
 
 ## Qué es
 
@@ -18,8 +18,8 @@ ella. Al pie, si se pide (F4), la salida del motor en un panel que no tapa el ta
 
 | vista | qué se ve |
 |---|---|
-| **Catálogo** (Ctrl+1) | la paleta de herramientas: en la portada (todas las áreas, sin búsqueda), primero **Favoritas** (Ctrl+D o la estrella de la tarjeta) y **Recientes** (las seis últimas que se usaron); después las herramientas del motor y las recetas agrupadas por familia, en el orden del taller: PDF, Imágenes, Audio y video, Documentos, Archivos y Recetas; cada una con su icono, qué hace, los formatos que acepta y si está lista en esta máquina (o qué le falta). Filtran las áreas de la barra (Documentos y PDF, Imágenes, Audio, Vídeo, Transcripción, Conversión, Procesamiento por lotes, Automatización y recetas), la búsqueda (sin distinguir tildes) y «Solo las que sirven»; con entradas, lo que no sirve para ellas queda tenue |
-| **Herramienta** (Ctrl+2) | su espacio de trabajo, al estilo de HandBrake: el **monitor** con la vista previa de la entrada elegida arriba o del resultado (imagen; PDF con el visor de gui-comun; audio y vídeo con QtMultimedia; texto), las **opciones** generadas de su ficha (`PaginaFormulario`) y dónde dejar la salida; el avance, en la cola de la derecha |
+| **Catálogo** (Ctrl+1) | la paleta de herramientas: en la portada (todas las áreas, sin búsqueda), primero **Favoritas** (Ctrl+D o la estrella de la tarjeta) y **Recientes** (las seis últimas que se usaron); después las herramientas del motor y las recetas agrupadas por familia, en el orden del taller: PDF, Imágenes, Audio y video, Documentos, Archivos y Recetas; cada una con su icono, su nombre y una línea (la primera frase de su descripción); la descripción entera y los formatos que acepta, en la pista al pasar el ratón; una etiqueta solo si a esta máquina le falta algo. Filtran las áreas de la barra (Documentos y PDF, Imágenes, Audio, Vídeo, Transcripción, Conversión, Procesamiento por lotes, Automatización y recetas), la búsqueda (sin distinguir tildes) y «Solo las que sirven»; con entradas, lo que no sirve para ellas queda tenue |
+| **Herramienta** (Ctrl+2) | su espacio de trabajo, al estilo de HandBrake: el **monitor** con la vista previa de la entrada elegida arriba o del resultado (imagen; PDF con el visor de gui-comun; audio y vídeo con QtMultimedia; texto), las **opciones** generadas de su ficha (`PaginaFormulario`; la ayuda de cada una, en la Ficha) y la salida; el avance, en la cola de la derecha |
 | **Cola** (Ctrl+3) | el trabajo elegido en el panel de la cola (los trabajos por sección, cada una una vez: en curso con su barra, en cola, con error, hechos; filtrables): el elegido con sus entradas, opciones y salida, el resultado (el plan si fue simulado), las salidas con vista previa y el registro del motor; Detener, Quitar, **Repetir** e Ir a su herramienta |
 
 **Color y avisos.** Todo color sale del esquema activo de KDE (`Kirigami.Theme`; hoy Lliphi Claro u Oscuro) y cambia

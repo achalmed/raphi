@@ -132,21 +132,21 @@ class Operaciones(QObject):
         if o is None:
             return "No hay operación elegida."
         if self._worker is not None and self._worker.isRunning():
-            return "Hay una orden de la CLI en curso (Esc la cancela)."
+            return "Hay una orden en curso."
         if o.sobre_archivos and self.archivos.total == 0:
-            return "Añade archivos a la lista (pestaña Archivos, o suéltalos sobre la ventana)."
+            return "Faltan archivos de entrada."
         if not o.trabajo:
             return ""
         if not h.hayActual:
-            return "Elige primero una herramienta en el catálogo."
+            return "Ninguna herramienta abierta."
         if h.faltan:
             return "Falta en esta máquina: " + ", ".join(h.faltan) + "."
         if not h.sinArchivos and self.archivos.total < h.minimoEntradas:
-            return f"«{h.titulo}» necesita al menos {h.minimoEntradas} archivo(s): añádelos (pestaña Archivos) o suéltalos sobre la ventana."
+            return f"«{h.titulo}» necesita al menos {h.minimoEntradas} archivo(s)."
         if not h.sinArchivos and not h.aceptaLosArchivos:
-            return f"«{h.titulo}» acepta {h.textoAcepta}: quita de la lista lo que no sirva."
+            return f"«{h.titulo}» acepta {h.textoAcepta}."
         if h.enCarpeta and not h.destino.strip():
-            return "Elige la carpeta de salida (pestaña Opciones) o deja la salida junto a cada original."
+            return "Falta la carpeta de salida."
         return ""
 
     @Property(bool, notify=cambiado)
@@ -157,7 +157,7 @@ class Operaciones(QObject):
     def motivoNoAplicar(self) -> str:
         o = self._op()
         if o is None or not o.escribe:
-            return "Esta operación no tiene modo «aplicar»: con F5 se ejecuta."
+            return "Solo lectura: se ejecuta con Simular."
         return self.motivoNoSimular
 
     @Property(bool, notify=cambiado)
@@ -172,8 +172,6 @@ class Operaciones(QObject):
             return ""
         lineas = [f"{'Receta' if h.esReceta else 'Herramienta'}: {h.titulo}", f"Archivos: {self.archivos.resumen}", f"Opciones: {h.textoOpciones}",
                   f"Salida: {h.destinoEfectivo}", "", f"Esta operación {o.toca}."]
-        if h.larga:
-            lineas.append("Tarda (descargar, transcribir u OCR): verás su progreso en la barra de estado y Esc lo cancela.")
         return "\n".join(lineas)
 
     # ------------------------------------------------------------------ correr
@@ -227,7 +225,7 @@ class Operaciones(QObject):
         titulo = o.titulo if o else id_
         cuerpo = "\n".join(self._lineas[1:] if self._lineas and self._lineas[0].startswith("$ ") else self._lineas) + "\n"
         self._escribir(id_, f"# {time.strftime('%Y-%m-%d %H:%M:%S')} · {titulo} · código de salida {codigo} · {segundos:.1f} s\n\n{cuerpo}")
-        self.aviso.emit(f"{titulo}: {'listo' if codigo == 0 else f'código {codigo}'} ({segundos:.1f} s); la salida está en el panel inferior (F4).",
+        self.aviso.emit(f"{titulo}: {'listo' if codigo == 0 else f'código {codigo}'} ({segundos:.1f} s).",
                         "informacion" if codigo == 0 else "aviso")
         self.cambiado.emit()
         self.corridaCambiada.emit()
@@ -294,11 +292,11 @@ class Operaciones(QObject):
     def vigilar(self, carpeta: str, receta: str) -> bool:
         carpeta = (carpeta or "").strip()
         if self._vigilancia is None or not carpeta or not Path(carpeta).is_dir() or not receta:
-            self.aviso.emit("Elige una carpeta que exista y una receta.", "aviso")
+            self.aviso.emit("Hacen falta una carpeta que exista y una receta.", "aviso")
             return False
         self._vigilancia.vigilar(carpeta, receta)
         self.consola.registrar("ok", f"Carpeta vigilada: {carpeta} → receta {receta}")
-        self.aviso.emit(f"Vigilando {rutas.relativa(carpeta)}: lo que llegue pasa por «{receta}».", "positivo")
+        self.aviso.emit(f"Vigilando {rutas.relativa(carpeta)} con «{receta}».", "positivo")
         self.cambiado.emit()
         return True
 

@@ -9,6 +9,7 @@ import QtQuick.Layouts
 import QtQuick.Controls as QQC2
 import org.kde.kirigami as Kirigami
 import GuiComun
+import GuiComun.Diseno
 
 QQC2.Control {
     id: zona
@@ -19,9 +20,9 @@ QQC2.Control {
     signal elegida(int indice)
     readonly property bool oscuro: Kirigami.ColorUtils.brightnessForColor(Kirigami.Theme.backgroundColor) === Kirigami.ColorUtils.Dark
 
-    padding: Kirigami.Units.smallSpacing * 2
-    leftPadding: Kirigami.Units.largeSpacing * 2
-    rightPadding: Kirigami.Units.largeSpacing * 2
+    padding: Diseno.separacion
+    leftPadding: Diseno.holgado
+    rightPadding: Diseno.holgado
     Accessible.name: "Zona para soltar archivos y carpetas"
     Accessible.description: a.total > 0 ? a.resumen : "Vacía"
 
@@ -35,7 +36,7 @@ QQC2.Control {
             anchors.rightMargin: Kirigami.Units.largeSpacing
             anchors.topMargin: Kirigami.Units.smallSpacing
             anchors.bottomMargin: Kirigami.Units.smallSpacing
-            radius: Kirigami.Units.cornerRadius
+            radius: Diseno.radio
             color: zona.arrastrando ? Kirigami.ColorUtils.tintWithAlpha(Kirigami.Theme.backgroundColor, Kirigami.Theme.highlightColor, 0.16)
                  : Kirigami.ColorUtils.linearInterpolation(Kirigami.Theme.backgroundColor, Kirigami.Theme.textColor, zona.oscuro ? 0.05 : 0.035)
             Behavior on color { ColorAnimation { duration: Kirigami.Units.shortDuration } }
@@ -87,15 +88,15 @@ QQC2.Control {
                 spacing: 0
                 QQC2.Label {
                     Layout.fillWidth: true
-                    text: zona.arrastrando ? "Suéltalos aquí" : zona.a.total > 0 ? "Entradas · " + zona.a.total : "Suelta aquí archivos y carpetas"
+                    text: zona.arrastrando ? "Suéltalos aquí" : zona.a.total > 0 ? "Entradas · " + zona.a.total : "Suelta archivos o carpetas"
                     font.weight: Font.DemiBold
                     elide: Text.ElideRight
                 }
                 QQC2.Label {
                     Layout.fillWidth: true
-                    text: zona.e.vista === "herramienta" && zona.h.hayActual
-                          ? (zona.h.sinArchivos ? zona.h.titulo + " trabaja sin archivos" : zona.h.titulo + " acepta " + zona.h.textoAcepta)
-                          : zona.a.total > 0 ? "Más desde Dolphin, o con Ctrl+O" : "Desde Dolphin, o con «Añadir» (Ctrl+O; una carpeta, Ctrl+Mayús+O)"
+                    // solo con una herramienta abierta: qué recibe (cómo añadir lo dicen los botones de la derecha)
+                    visible: text !== ""
+                    text: zona.e.vista === "herramienta" && zona.h.hayActual ? (zona.h.sinArchivos ? "Sin archivos" : "Acepta " + zona.h.textoAcepta) : ""
                     font.pointSize: Kirigami.Theme.smallFont.pointSize
                     color: Kirigami.Theme.disabledTextColor
                     elide: Text.ElideRight
@@ -134,9 +135,9 @@ QQC2.Control {
                 // sin los márgenes que el estilo de KDE deja alrededor del fondo: el fondo es la fila entera y
                 // el contenido respeta su relleno (con ellos, la marca de lo elegido caía encima del texto)
                 leftInset: 0; rightInset: 0; topInset: 0; bottomInset: 0
-                topPadding: Kirigami.Units.smallSpacing * 2; bottomPadding: Kirigami.Units.smallSpacing * 2
+                topPadding: Diseno.separacion; bottomPadding: Diseno.separacion
                 background: Rectangle {
-                    radius: Kirigami.Units.cornerRadius
+                    radius: Diseno.radio
                     color: entrada.elegida ? Kirigami.ColorUtils.tintWithAlpha(Kirigami.Theme.backgroundColor, Kirigami.Theme.highlightColor, entrada.hovered ? 0.30 : 0.22)
                          : entrada.hovered ? Kirigami.ColorUtils.linearInterpolation(Kirigami.Theme.backgroundColor, Kirigami.Theme.textColor, 0.08)
                          : Kirigami.Theme.backgroundColor

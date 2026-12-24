@@ -71,6 +71,11 @@ def herramientas(datos: dict) -> list[dict]:
     return salida
 
 
+def _marcador(tipo: str, ayuda: str) -> str:
+    """La ayuda de un campo no va debajo de él (está en la Ficha): si es de texto y corta, queda de marcador."""
+    return ayuda.rstrip(".") if tipo in ("texto", "multilinea") and 0 < len(ayuda) <= TOPE_MARCADOR else ""
+
+
 def acepta_texto(f: dict) -> str:
     """Qué acepta la herramienta, para la tabla: las extensiones, o «carpetas», «cualquier archivo» o «ninguno»."""
     if f.get("entrada") == "ninguna" or f.get("minimo_entradas", 1) == 0:
@@ -140,6 +145,19 @@ def grupos(f: dict, valores: dict | None = None) -> list[str]:
     return list(dict.fromkeys(p.get("grupo") for p in f.get("parametros", []) if p.get("grupo") and aplica(p, v)))
 
 
+TOPE_MARCADOR = 40      # una ayuda más larga no cabe como marcador de un campo: se lee en la Ficha
+
+
+def una_linea(texto: str) -> str:
+    """La primera frase de una descripción, sin su inciso ni su punto: lo que cabe en la línea de una tarjeta. La
+    descripción entera sigue en la pista de la tarjeta, en la cabecera de la herramienta y en su Ficha."""
+    t = " ".join(str(texto).split())
+    for corte in (". ", ": ", "; ", " ("):
+        if corte in t:
+            t = t.split(corte, 1)[0]
+    return t.rstrip(". ")
+
+
 def campos_formulario(f: dict, valores: dict | None = None, grupo: str = "") -> list[dict]:
     """Los campos de `PaginaFormulario` desde los parámetros de la ficha: los tipos del motor que el marco no tiene se
     traducen (paginas y tamano a texto con su marcador; json a multilínea). Solo los de `grupo` ("" los de a la vista),
@@ -158,6 +176,6 @@ def campos_formulario(f: dict, valores: dict | None = None, grupo: str = "") -> 
         elif tipo == "json":
             tipo, marcador = "multilinea", "JSON"
         salida.append({"clave": p["clave"], "etiqueta": p["etiqueta"], "tipo": tipo, "defecto": p.get("defecto"), "opciones": p.get("opciones") or [],
-                       "minimo": p.get("minimo"), "maximo": p.get("maximo"), "ayuda": p.get("ayuda") or "", "obligatorio": bool(p.get("obligatorio")),
-                       "marcador": marcador})
+                       "minimo": p.get("minimo"), "maximo": p.get("maximo"), "ayuda": "", "obligatorio": bool(p.get("obligatorio")),
+                       "marcador": marcador or _marcador(tipo, p.get("ayuda") or "")})
     return salida

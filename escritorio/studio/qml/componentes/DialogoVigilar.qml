@@ -15,7 +15,7 @@ Kirigami.Dialog {
     padding: Kirigami.Units.largeSpacing
     ColumnLayout {
         spacing: Kirigami.Units.largeSpacing
-        QQC2.Label { Layout.fillWidth: true; text: "Lo que aparezca en una carpeta vigilada pasa por la receta elegida y el resultado queda en su subcarpeta «raphi». Un archivo se procesa una sola vez, cuando dejó de crecer."; wrapMode: Text.WordWrap }
+        QQC2.Label { Layout.fillWidth: true; text: "El resultado queda en la subcarpeta «raphi» de cada carpeta."; wrapMode: Text.WordWrap }
         Repeater {
             model: dialogo.o.vigiladas
             RowLayout {
@@ -26,7 +26,7 @@ Kirigami.Dialog {
                 QQC2.ToolButton { icon.name: "list-remove"; text: "Dejar de vigilar"; display: QQC2.AbstractButton.IconOnly; onClicked: dialogo.o.dejarDeVigilar(modelData.carpeta); Accessible.name: "Dejar de vigilar " + modelData.carpeta; QQC2.ToolTip.text: "Dejar de vigilar"; QQC2.ToolTip.visible: hovered }
             }
         }
-        QQC2.Label { visible: dialogo.o.vigiladas.length === 0; text: "Ninguna carpeta vigilada."; color: Kirigami.Theme.disabledTextColor }
+        QQC2.Label { visible: dialogo.o.vigiladas.length === 0; text: "Ninguna carpeta vigilada"; color: Kirigami.Theme.disabledTextColor }
         Kirigami.Separator { Layout.fillWidth: true }
         Kirigami.FormLayout {
             Layout.fillWidth: true

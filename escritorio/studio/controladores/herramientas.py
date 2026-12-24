@@ -184,7 +184,8 @@ class Herramientas(QObject):
 
     @Property(str, notify=cambiado)
     def resumen(self) -> str:
-        return f"{self.total} herramientas · {self.listas} listas en esta máquina"
+        faltan = self.total - self.listas
+        return f"{self.total} herramientas" + (f" · {faltan} sin instalar" if faltan else "")
 
     @Property("QVariantMap", notify=cambiado)
     def porArea(self) -> dict:
@@ -209,15 +210,15 @@ class Herramientas(QObject):
         for i, f in enumerate(self._tabla.todas()):
             if self._acepta(i):
                 familia = f.get("familia") or "archivos"
-                pieza = dict(f, sirve=f.get("ref") in sirven, favorita=f.get("ref") in favoritas, rol=familias.ROLES.get(familia, "gris"))
+                pieza = dict(f, resumen=svc.una_linea(f.get("descripcion") or ""), sirve=f.get("ref") in sirven, favorita=f.get("ref") in favoritas, rol=familias.ROLES.get(familia, "gris"))
                 grupos.setdefault(familia, []).append(pieza)
                 vistas[pieza["ref"]] = pieza
         orden = list(familias.ORDEN_PALETA) + sorted(set(grupos) - set(familias.ORDEN_PALETA))
         salida = []
         if not self.espacio.area and not self.espacio.busqueda:
             for clave, texto, icono, descripcion, refs in (
-                    ("favoritas", "Favoritas", "rating", "Las que marcaste (Ctrl+D sobre una herramienta)", self._favoritas),
-                    ("recientes", "Recientes", "document-open-recent", "Lo último que usaste", self._recientes)):
+                    ("favoritas", "Favoritas", "rating", "Marcadas con Ctrl+D", self._favoritas),
+                    ("recientes", "Recientes", "document-open-recent", "Las últimas usadas", self._recientes)):
                 propias = [vistas[r] for r in refs if r in vistas]
                 if propias:
                     salida.append({"familia": clave, "texto": texto, "icono": icono, "rol": "gris", "descripcion": descripcion,

@@ -23,9 +23,7 @@ ColumnLayout {
         Layout.fillHeight: true
         visible: !raiz.t.hayActual
         icon.name: "view-task"
-        text: "Elige un trabajo"
-        explanation: raiz.t.total === 0 ? "La cola está vacía: procesa algo (Ctrl+Intro) y aquí verás su resultado, sus salidas y su registro."
-                                        : "En la cola de la derecha (flechas e Intro): su resultado, sus salidas con vista previa y el registro del motor."
+        text: raiz.t.total === 0 ? "Sin trabajos" : "Ningún trabajo elegido"
     }
     ColumnLayout {
         visible: raiz.t.hayActual
@@ -39,7 +37,7 @@ ColumnLayout {
                 icon.name: "go-previous"
                 text: "Cola"
                 onClicked: raiz.volver()
-                QQC2.ToolTip.text: "Volver a la lista de trabajos"
+                QQC2.ToolTip.text: "Lista de trabajos"
                 QQC2.ToolTip.visible: hovered
                 QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
             }
@@ -117,7 +115,6 @@ ColumnLayout {
             VistaPrevia {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                vacio: "Elige una salida arriba"
             }
         }
         VistaTexto {

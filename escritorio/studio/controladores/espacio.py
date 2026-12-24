@@ -20,6 +20,7 @@ NOMBRES_VISTAS = tuple(v[0] for v in VISTAS)
 
 class Espacio(QObject):
     vistaCambiada = Signal()
+    anchoColaCambiado = Signal()
     filtroCambiado = Signal()
     resumenCambiado = Signal()
     contextoCambiado = Signal()
@@ -39,6 +40,10 @@ class Espacio(QObject):
         if self._grupo not in dict(svc_trabajos.GRUPOS):
             self._grupo = "todos"
         self._cola_abierta = str(self._s.value("ventana/cola_abierta", "true")).lower() != "false"
+        try:
+            self._ancho_cola = max(0, int(self._s.value("ventana/cola_ancho", 0) or 0))
+        except (TypeError, ValueError):
+            self._ancho_cola = 0
         self._busqueda = ""
         self._solo_aceptan = False
         self._resumen = self._contexto = ""
@@ -76,6 +81,19 @@ class Espacio(QObject):
             self._cola_abierta = bool(v)
             self._s.setValue("ventana/cola_abierta", "true" if v else "false")
             self.vistaCambiada.emit()
+
+    @Property(int, notify=anchoColaCambiado)
+    def anchoCola(self) -> int:
+        """El ancho del panel de la cola tal como se dejó al arrastrar su borde (0: el de la familia, `Diseno.anchoPanel`)."""
+        return self._ancho_cola
+
+    @Slot(int)
+    def fijarAnchoCola(self, ancho: int) -> None:
+        ancho = max(0, int(ancho))
+        if ancho != self._ancho_cola:
+            self._ancho_cola = ancho
+            self._s.setValue("ventana/cola_ancho", ancho)
+            self.anchoColaCambiado.emit()
 
     # ------------------------------------------------------------- los filtros del catálogo
     @Property("QVariantList", constant=True)

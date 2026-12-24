@@ -50,7 +50,6 @@ ColumnLayout {
         visible: !raiz.h.hayActual
         icon.name: "view-grid"
         text: "Ninguna herramienta abierta"
-        explanation: "Elige una en el catálogo (Ctrl+1)."
     }
 
     // ------------------------------------------------------------------ qué es
@@ -83,14 +82,6 @@ ColumnLayout {
             spacing: Kirigami.Units.smallSpacing / 2
             Kirigami.Heading { level: 1; text: raiz.h.titulo; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.fillWidth: true }
             QQC2.Label { text: raiz.h.descripcion; wrapMode: Text.WordWrap; Layout.fillWidth: true; maximumLineCount: 2; elide: Text.ElideRight; opacity: 0.85 }
-            RowLayout {
-                Layout.fillWidth: true
-                spacing: Kirigami.Units.smallSpacing
-                EtiquetaNivel { text: raiz.h.textoAreas }
-                EtiquetaNivel { text: "acepta " + raiz.h.textoAcepta; elide: Text.ElideRight; Layout.maximumWidth: Kirigami.Units.gridUnit * 20 }
-                EtiquetaNivel { visible: raiz.h.larga; text: "tarda: verás su progreso"; nivel: "neutro"; icono: "chronometer" }
-                Item { Layout.fillWidth: true }
-            }
         }
         QQC2.Button { text: "Ficha"; icon.name: "documentinfo"; flat: true; onClicked: ficha.open() }
     }
@@ -100,7 +91,7 @@ ColumnLayout {
         Layout.rightMargin: Kirigami.Units.largeSpacing
         visible: raiz.h.hayActual && raiz.h.faltan.length > 0
         type: Kirigami.MessageType.Warning
-        text: "Falta en esta máquina: " + raiz.h.faltan.join(", ") + ". Sin eso la herramienta no puede correr (Herramientas › Lo que falta…)."
+        text: "Falta en esta máquina: " + raiz.h.faltan.join(", ")
     }
     Kirigami.Separator { Layout.fillWidth: true; visible: raiz.h.hayActual }
 
@@ -158,7 +149,6 @@ ColumnLayout {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 visible: raiz.monitor === "entrada" || (raiz.t.ref === raiz.h.ref && raiz.t.nSalidas > 0)
-                vacio: raiz.monitor === "entrada" ? "Elige una entrada arriba para verla aquí, o suelta archivos desde Dolphin" : "Procesa (Ctrl+Intro) para ver el resultado"
             }
             VistaTexto {
                 Layout.fillWidth: true
@@ -166,7 +156,7 @@ ColumnLayout {
                 visible: !(raiz.monitor === "entrada" || (raiz.t.ref === raiz.h.ref && raiz.t.nSalidas > 0))
                 markdown: true
                 texto: raiz.t.hayActual && raiz.t.ref === raiz.h.ref ? raiz.t.resultado : ""
-                mensajeVacio: "Sin resultado todavía: simula (F5) para ver el plan, o procesa (Ctrl+Intro)"
+                mensajeVacio: "Sin resultado"
                 iconoVacio: "view-task"
                 nombreAccesible: "Resultado"
             }

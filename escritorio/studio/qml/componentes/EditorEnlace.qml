@@ -5,6 +5,7 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls as QQC2
 import org.kde.kirigami as Kirigami
+import GuiComun.Diseno
 
 ColumnLayout {
     id: raiz
@@ -26,7 +27,7 @@ ColumnLayout {
         id: campo
         Layout.fillWidth: true
         Layout.minimumHeight: Kirigami.Units.gridUnit * 2.5
-        placeholderText: "https://www.youtube.com/watch?v=…   ·   https://www.facebook.com/…   ·   https://www.tiktok.com/…"
+        placeholderText: "https://…"
         wrapMode: TextEdit.WrapAnywhere
         text: raiz.h.valores[raiz.p.clave] || ""
         Accessible.name: raiz.p.etiqueta || "Enlace"
@@ -34,18 +35,11 @@ ColumnLayout {
         Timer { id: espera; interval: 700; onTriggered: raiz.h.consultarEnlace(campo.text) }
         Component.onCompleted: if (text) raiz.h.consultarEnlace(text)
     }
-    QQC2.Label {
-        Layout.fillWidth: true
-        visible: raiz.h.estadoEnlace === ""
-        text: "Pega el enlace: Raphi muestra qué video es antes de bajarlo."
-        color: Kirigami.Theme.disabledTextColor
-        wrapMode: Text.WordWrap
-    }
     RowLayout {
         Layout.fillWidth: true
         visible: raiz.h.estadoEnlace === "consultando"
         QQC2.BusyIndicator { running: parent.visible; Layout.preferredHeight: Kirigami.Units.gridUnit * 1.5; Layout.preferredWidth: Layout.preferredHeight }
-        QQC2.Label { text: "Consultando el enlace…"; color: Kirigami.Theme.disabledTextColor }
+        QQC2.Label { text: "Consultando…"; color: Kirigami.Theme.disabledTextColor }
     }
     Kirigami.InlineMessage {
         Layout.fillWidth: true
@@ -61,7 +55,7 @@ ColumnLayout {
             Layout.preferredWidth: raiz.info.vertical ? Kirigami.Units.gridUnit * 4 : Kirigami.Units.gridUnit * 8
             Layout.preferredHeight: raiz.info.vertical ? Kirigami.Units.gridUnit * 7 : Kirigami.Units.gridUnit * 4.5
             Layout.alignment: Qt.AlignTop
-            radius: Kirigami.Units.cornerRadius
+            radius: Diseno.radio
             color: Kirigami.Theme.alternateBackgroundColor
             clip: true
             Image { anchors.fill: parent; source: raiz.info.miniatura || ""; fillMode: Image.PreserveAspectCrop; asynchronous: true }
