@@ -11,7 +11,7 @@ del backend que se toque. El plan por fases vive en el repo de Qillqa: `qillqa/d
 ## Reglas que no se negocian
 
 - **Ninguna pantalla se escribe a mano por herramienta** (R4 del 2026-10-27, revisada por R9 del 2026-10-31): la web
-  (`web/`) y Raphi Studio (`escritorio/studio/`, QML + Kirigami sobre `gui-comun` 3.0; `docs/reingenieria.md`) arman sus
+  (`web/`) y Raphi Studio (`escritorio/studio/`, QML + Kirigami sobre `gui-comun` 4.4 o posterior, `GUI_COMUN_MINIMA`; `docs/reingenieria.md`) arman sus
   formularios de la ficha de cada operación (`PaginaFormulario`). Raphi Studio solo nombra operaciones en
   `familias.py` (lo vigilan `tests/test_studio.py` y `tests/studio/`). La ventana corre con `/usr/bin/python3` (su
   PySide6 carga Kirigami) y el motor como proceso con el `.venv` (`corredor.py`); nada de QtWidgets en el studio;

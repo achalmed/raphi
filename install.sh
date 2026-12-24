@@ -42,7 +42,10 @@ fi
 if [[ -f "${DIR}/../gui-comun/pyproject.toml" ]]; then
     "${DIR}/.venv/bin/python" -m pip install -q -e "${DIR}/../gui-comun"
 else
-    "${DIR}/.venv/bin/python" -m pip install -q "gui-comun @ git+https://github.com/achalmed/gui-comun.git@v3.0.0" \
+    # La etiqueta no puede ser anterior a GUI_COMUN_MINIMA de escritorio/studio/__init__.py (lo que pide el QML): lo
+    # vigila tests/test_studio.py. Con la 3.0.0 que se instalaba antes, la ventana no cargaba (SelectorSegmentado y
+    # BotonPrincipal son de la 4.2; FondoSeleccion, de la 4.4).
+    "${DIR}/.venv/bin/python" -m pip install -q "gui-comun @ git+https://github.com/achalmed/gui-comun.git@v4.5.1" \
         || echo "   (sin gui-comun: raphi abrirá la ventana web)"
 fi
 
