@@ -23,8 +23,11 @@ def test_servidor_con_ficha(tmp_path, monkeypatch):
         import urllib.request
         with pytest.raises(urllib.error.HTTPError):
             urllib.request.urlopen(f"{s.url}/api/raphi/operaciones", timeout=5)      # sin ficha, no
-        with urllib.request.urlopen(f"{s.url}/raphi/mesa", timeout=5) as r:           # la web, en cualquier ruta suya
-            assert r.status == 200 and b"<div id=\"root\">" in r.read()
+        # la web, en cualquier ruta suya: solo si está construida (`npm run web:construir`; un árbol de trabajo recién
+        # creado no trae `web/dist`, y sin él el servidor responde 404 con razón)
+        if (RAIZ / "web" / "dist" / "index.html").is_file():
+            with urllib.request.urlopen(f"{s.url}/raphi/mesa", timeout=5) as r:
+                assert r.status == 200 and b"<div id=\"root\">" in r.read()
     finally:
         s.detener()
 
