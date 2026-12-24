@@ -10,6 +10,29 @@ lo revocado se marca «Superada por …» y no se borra. Los pendientes, con fec
 
 ## Producto
 
+### 2026-12-24 · R16: la ventana dice lo justo (segunda ronda de la modernización); afina R15
+
+- **Contexto.** El autor revisó el resultado de la primera ronda: «muchas letras muy abrumadoras», indicaciones que
+  hacen parecer el programa hecho solo con IA; quiere la ventana «más precisa, exacta y entendible, nada más».
+- **Decisión.** (1) La tarjeta del catálogo lleva el nombre y **una línea** (la primera frase de la descripción del
+  motor, `servicios/fichas.una_linea`); la descripción entera, lo que acepta y si tarda van a su pista y a su
+  descripción accesible; la etiqueta solo aparece si a la máquina le falta algo. El grupo, su nombre y su cuenta.
+  (2) Ningún estado vacío explica qué hacer: una línea. Fuera las instrucciones («Elige…», «Pega el enlace…»,
+  «(Ctrl+Intro)»), lo dicho dos veces (las cifras de la cola estaban en su cabecera, en su filtro y en la barra de
+  estado: quedan en el filtro; «acepta PDF» estaba en la zona de soltar y en la cabecera: queda en la zona) y las
+  etiquetas de la cabecera de la herramienta. (3) La ayuda de cada campo no va bajo el campo: si es de texto y corta,
+  de marcador; siempre, en la Ficha. `PaginaFormulario` de gui-comun la escribiría debajo, así que el studio no se la
+  pasa. (4) Los motivos de una acción apagada y las pistas de las acciones, cortos y sin referencias a pestañas que
+  ya no existen. (5) El ancho del panel de la cola se recuerda (`ventana/cola_ancho`). (6) gui-comun mínima 4.6
+  (`install.sh` fija `v4.6.0`): medidas con nombre de `GuiComun.Diseno` y `entorno_de_captura` en `capturar.py`.
+- **Lo que no se hace, y por qué.** Las favoritas siguen en el orden en que se marcaron: reordenarlas pide un control
+  más en cada tarjeta y son pocas. El avance del trabajo en curso sigue con la barra estándar de KDE, no con
+  `AnilloProgreso`: es lo que el usuario ya conoce. «Esc» con un diálogo abierto cierra el diálogo (lo hace Qt antes
+  que el atajo) y no detiene el trabajo: es lo esperado. Las descripciones de las fichas del motor no se tocan (son
+  del motor y las usan la CLI y la web).
+- **Lo vigila** `tests/studio/test_texto.py`: tope de 80 letras para lo visible, ninguna explicación fija en un estado
+  vacío, la lista de giros retirados, la tarjeta de una línea y la ayuda fuera del formulario.
+
 ### 2026-12-24 · R15: una sola cola acoplada, portada con favoritas y recientes, catálogo con flechas; afina R14
 
 - **Contexto.** El programa de modernización de las aplicaciones de escritorio

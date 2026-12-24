@@ -16,6 +16,7 @@ vivían en `docs/decisiones.md` §Pendientes por una regla propia del repo; desd
 
 | fecha | qué | dónde se ve |
 |---|---|---|
+| 2026-12-24 | **Raphi Studio, segunda ronda: la ventana dice lo justo** (R16; misma rama, sin fusionar ni empujar). Menos texto: la tarjeta del catálogo con su nombre y una línea (lo demás, en su pista); estados vacíos de una línea; fuera las instrucciones y lo repetido (las cifras de la cola solo en su filtro, lo que acepta la herramienta solo en la zona de soltar); la ayuda de cada opción en la Ficha o de marcador; diálogos y Ajustes en una o dos líneas; a 1024 px las ocho áreas caben (sin icono ni cifra). Cerrado: gui-comun 4.6 (`install.sh` fija `v4.6.0`, `GuiComun.Diseno`, `entorno_de_captura`), el ancho del panel de la cola se recuerda, `docs/figuras/` rehechas, los motivos que nombraban pestañas que ya no existen, y `test_servidor_con_ficha` ya no falla sin `web/dist` | `tests/run.sh` (56 en verde; 46 en la primera ronda; 2 min 53 s); `tests/studio/test_texto.py`; `tests/test_studio.py`, `test_fronteras.py` y `test_escritorio.py`; 17 capturas en `figuras/despues/raphi-studio/` del programa; contraste medido sobre ellas (texto 15,5 y 11,8; línea de la tarjeta 7,9 y 8,2; texto tenue del tema 4,4 y 4,6) |
 | 2026-12-24 | **Modernización de Raphi Studio** (programa `meta/programa/08-mantenimiento/modernizacion-escritorio-2026-12-24/`, oleada 4; rama `claude/modernizacion-658b14`, sin fusionar ni empujar). Corregido: `tests/run.sh` con el Python del sistema; `install.sh` instalaba gui-comun 3.0.0 y la ventana pide 4.4 (ahora 4.5.1 y una mínima declarada que se comprueba al abrir); el borde de las tarjetas en oscuro; las secciones repetidas de la cola. Reorganizado: la cola una sola vez, en un panel acoplado y plegable (F9) con su filtro, y la vista Cola como detalle del trabajo; «Favoritas» (Ctrl+D) y «Recientes» antes de las 92; la salida del motor (F4) al pie. Teclado: la paleta es una parada del tabulador con flechas, Inicio, Fin e Intro; de la búsqueda a la paleta con la flecha abajo; la lista de la cola con flechas e Intro. Solo la ventana QML: ni el motor, ni la CLI, ni la web, ni la ventana web | `tests/run.sh` (46 pruebas en verde, 37 antes; 4 min 19 s con la máquina cargada); `tests/studio/test_teclado.py`; capturas de antes y después en `figuras/base/raphi-studio/` y `figuras/despues/raphi-studio/` del programa; `docs/decisiones.md` R15 |
 | 2026-11-19 | **Raphi Studio, con el acabado de la familia** (el autor: «sorpréndeme»; gui-comun 4.2, `97d087b`): el catálogo deja de ser una pared de 41 iconos rojos iguales (cada herramienta con su icono de acción en `familias.py`, monocromo sobre una pastilla del color de su familia, un rol estable de la paleta; tarjetas que responden al ratón; descripción en dos líneas; «tarda» y lo que falta como `EtiquetaNivel`); «Procesar» con `BotonPrincipal` y una sola vez (arriba, junto a Simular); la cola con lo elegido teñido y su marca (en Lliphi Oscuro un trabajo hecho ya no parece un error) y el estado como etiqueta; el monitor con una sola fila (Entrada · Resultado y sus salidas en un selector); la zona para soltar, un pozo punteado con fichas y su X neutra; áreas, grupos y pestañas como selectores segmentados; la ficha sin la × roja ni el título doble; «1 trabajo: 1 hecho», «2 correctos» | `tests/run.sh` (38) y `tests/test_studio.py` (4); `docs/figuras/raphi-studio-acabado.png` (antes y después) |
 | 2026-11-19 | **Lo que vio el autor en Raphi Studio, corregido**: en un directo el «ahora» de la barra y el inicio de la ventana (llena, 4 h en YouTube) corren con el reloj, en la web y en Studio (`consultado` y `ventana.llena` de `consultar_enlace`); la Ficha llena su diálogo (quedaba en una caja de 12 filas y el resto en blanco); en la cola «1 archivo listo» en vez de «0 archivos» y la salida de una herramienta sin archivos es la carpeta de Descargas que se muestra (Studio la manda al motor). La página de una herramienta cabe en una ventana angosta (420 de 420 px; antes 860). Probado: el «ahora» avanza 5 s en 5 s en la web y marca la hora de la captura en Studio; descargas reales desde Studio del reel y del directo | `escritorio/studio/capturar.py --ficha`, `tests/studio` |
@@ -48,18 +49,8 @@ nada en curso
   F9, F4 y Ctrl+3 se probaron disparando su acción, no pulsando la tecla), la estrella de favorita al pasar el ratón y
   un lector de pantalla (Orca) sobre la paleta y la cola. Y decidir si la rama se fusiona.
 - 2026-12-24 · dueño: director · el bloque generado de `README.md` (`<!-- suite:inicio -->`) aún dice «gui-comun 3.0»:
-  `suite.yml` ya dice 4.4; falta `python3 core/suites.py generar --aplicar` desde `~/Documents` con la rama fusionada
+  `suite.yml` ya dice 4.6; falta `python3 core/suites.py generar --aplicar` desde `~/Documents` con la rama fusionada
   (desde un árbol de trabajo el generador no ve este repo).
-- 2026-12-24 · dueño: director · cuando gui-comun 4.6.0 esté en su remoto: subir `GUI_COMUN_MINIMA` y la etiqueta de
-  `install.sh`, adoptar `Diseno` (medidas con nombre) y `entorno_de_captura` en `capturar.py`, y valorar `AnilloProgreso`
-  o `BarraMedida` para el avance del trabajo en curso. Hoy no se usan porque la 4.6 no se puede instalar desde fuera.
-- 2026-12-24 · dueño: director · el ancho del panel de la cola no se recuerda entre sesiones (sí si está plegado), y
-  las favoritas no se reordenan (van en el orden en que se marcaron).
-- 2026-12-24 · dueño: director · `docs/figuras/raphi-studio-*.png` (las del repo) son anteriores a esta forma:
-  rehacerlas con `capturar.py` cuando la rama se fusione (las de antes y después de esta sesión están en el programa).
-- 2026-12-24 · dueño: director · «Esc» detiene el trabajo en curso también con un diálogo abierto (lo cierra el
-  diálogo primero, pero puede sorprender); el `EditorTramo` se maneja con el teclado por sus campos y su deslizador, sin
-  un paso fino propio. No se tocaron.
 - 2026-11-11 · dueño: director · `PaginaFormulario` de gui-comun avisa en la consola al cambiar de campos
   («Kirigami FormLayout: Cannot read property 'isSection' of null»; lo ven la rueda y, al cambiar de herramienta, Raphi
   Studio): sin efecto visible; llevarlo a gui-comun.
@@ -77,8 +68,6 @@ nada en curso
 - 2026-11-02 · dueño: **el autor** · usar Raphi Studio 3.0 en la sesión real (Lliphi, Wayland): soltar archivos desde
   Dolphin sobre el catálogo y sobre una herramienta, la vista previa de un vídeo propio, procesar y repetir, un trabajo
   largo (transcribir) con su progreso y Esc.
-- 2026-11-02 · dueño: director · la prueba `test_servidor_con_ficha` (`tests/test_escritorio.py`) necesita `web/dist`
-  construido (`npm run web:construir`): en un worktree recién creado falla hasta construirlo o enlazarlo.
 - 2026-11-02 · dueño: director · la bandeja del sistema con su zona para soltar quedó solo en la ventana web
   (QtWidgets); si se quiere en el studio, `org.kde.notification` o un `QSystemTrayIcon` fuera del proceso QML.
 - 2026-11-02 · dueño: director · el progreso de un trabajo depende de que la operación llame a `ctx.avisar`; las que

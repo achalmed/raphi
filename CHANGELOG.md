@@ -211,6 +211,28 @@ retiraron el 2026-10-27; su historia queda abajo. Sin etiquetas de versión: por
 
 ### Sin publicar
 
+#### Cambiado (2026-12-24, segunda ronda: menos texto)
+
+- **La tarjeta del catálogo, con su nombre y una línea.** Antes llevaba dos líneas de descripción, lo que acepta y una
+  etiqueta; ahora la primera frase, y lo demás en la pista al pasar el ratón. La etiqueta solo sale si falta algo en la
+  máquina. Cada grupo, su nombre y cuántas.
+- **Sin instrucciones ni repeticiones.** Los estados vacíos son una línea; la zona de soltar dice «Suelta archivos o
+  carpetas» y, con una herramienta abierta, qué acepta; la cabecera de la herramienta, su nombre y su descripción; las
+  cifras de la cola, solo en su filtro (ya no en su cabecera ni en la barra de estado); «Dónde dejar el resultado» es
+  «Salida». Los diálogos de Herramientas y los Ajustes, en una o dos líneas.
+- **La ayuda de cada opción está en la Ficha**, no bajo el campo; la de un campo de texto, si es corta, queda de
+  marcador.
+- **gui-comun 4.6 o posterior** (`install.sh` instala la `v4.6.0`): las medidas con nombre de `GuiComun.Diseno` y el
+  entorno común de captura.
+
+#### Añadido (2026-12-24, segunda ronda)
+
+- **El ancho del panel de la cola se recuerda** entre sesiones.
+
+#### Corregido (2026-12-24, segunda ronda)
+
+- Los motivos de «Simular» y «Procesar» apagados hablaban de pestañas («Archivos», «Opciones») que ya no existen.
+
 #### Cambiado (2026-12-24, modernización de Raphi Studio)
 
 - **La cola está una sola vez.** Había dos listas del mismo modelo (el panel de la derecha y la vista Cola). Ahora la
