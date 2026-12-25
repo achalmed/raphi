@@ -258,6 +258,7 @@ def _transcribir_lo_bajado(ctx, medios: list[Path], destino: Path) -> list[Path]
         if ctx.p("formato_transcripcion") in ("srt", "all"):
             orden.append("--shorten-srt")
         correr(orden, timeout=12 * HORAS, mensaje="Whisper falló")
+        _quitar_vacios(temporal)
         salidas += _traer(ctx, temporal, destino)
     return salidas
 
@@ -443,6 +444,16 @@ def opciones_para_enlaces(urls: list[str]) -> list[dict]:
     return salida
 
 
+def _quitar_vacios(temporal: Path) -> None:
+    """Un audio sin voz deja el texto y los subtítulos en cero bytes, y una salida vacía cuenta como fallo: se quitan.
+    Si no queda nada (se pidió solo texto o subtítulos), se dice qué pasó en vez de «la salida no se escribió»."""
+    vacios = [p for p in temporal.rglob("*") if p.is_file() and p.stat().st_size == 0]
+    for p in vacios:
+        p.unlink()
+    if vacios and not any(p.is_file() for p in temporal.rglob("*")):
+        raise ErrorOperacion("No se reconoció ninguna voz en el audio.")
+
+
 @operacion("transcribir", "Medios", "Transcribir con Whisper",
            "Audio o video a texto y subtítulos, en esta máquina (Whisper); también traduce al inglés.",
            entrada="medios", extensiones=AUD + VID, sufijo="transcripcion", requiere=("whisper", "ffmpeg"),
@@ -474,6 +485,7 @@ def transcribir(ctx):
             ctx.avisar(0.05 + 0.9 * float(linea.split()[1]), mensaje)
 
     correr_en_vivo(orden, al_leer, timeout=12 * HORAS, mensaje="Whisper falló")
+    _quitar_vacios(temporal)
     return Resultado(_traer(ctx, temporal, ctx.destino, nombre=lambda p: p.stem))
 
 

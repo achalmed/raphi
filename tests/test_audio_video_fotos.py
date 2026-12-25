@@ -185,3 +185,19 @@ def test_descargar_y_transcribir_un_enlace(tmp_path, monkeypatch):
     inf = motor.ejecutar("descargar", [], {"url": "https://example.org/v", "transcribir": True,
                                            "formato_transcripcion": "txt"}, destino=tmp_path, simular=True)
     assert inf.ok and "transcripción (txt)" in inf.elementos[0].resultado.plan[0]
+
+
+def test_un_audio_sin_voz_no_es_una_salida_que_no_se_escribio(tmp_path):
+    """Sin voz, Whisper deja el .srt y el .txt vacíos (2026-12-24): con otros formatos al lado, siguen esos; solos, se dice."""
+    from raphi.motor import audio_video
+    from raphi.motor.base import ErrorOperacion
+
+    for nombre, texto in (("a.srt", ""), ("a.txt", ""), ("a.json", '{"segments": []}')):
+        (tmp_path / nombre).write_text(texto)
+    audio_video._quitar_vacios(tmp_path)
+    assert [p.name for p in tmp_path.iterdir()] == ["a.json"]
+    solo = tmp_path / "solo"
+    solo.mkdir()
+    (solo / "a.srt").write_text("")
+    with pytest.raises(ErrorOperacion, match="ninguna voz"):
+        audio_video._quitar_vacios(solo)

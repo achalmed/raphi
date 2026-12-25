@@ -25,6 +25,13 @@ retiraron el 2026-10-27; su historia queda abajo. Sin etiquetas de versión: por
   prioridad baja. Sin él, todo sigue como antes.
 - **`contrato.ejecutar` acepta `progreso` y `cancelado`**, para que quien monta Raphi muestre el avance o lo detenga.
 
+#### Corregido (2026-12-24)
+
+- **Un audio sin voz ya no cuenta como fallo de escritura.** Whisper deja el `.srt` y el `.txt` en cero bytes cuando no
+  reconoce nada, y `transcribir` terminaba en «La salida no se escribió: reunion.srt». Ahora los vacíos se quitan: con
+  «Todos» quedan los que sí traen algo (el JSON y el VTT), y si se pidió solo texto o subtítulos el mensaje es «No se
+  reconoció ninguna voz en el audio». Igual al transcribir lo descargado.
+
 #### Corregido (2026-12-21)
 
 - **Cancelar detiene también lo que lanzó el backend.** Se mataba solo al primer programa, y Whisper o ffmpeg podían
